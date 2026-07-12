@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iMart Oriental – Glasgow Asian Grocery Store</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#d71216;--red-l:#FDECEA;--red-m:#b30f15;--gold:#D4A017;
+  --text:#1a1a1a;--muted:#666;--bg:#fff;--bg2:#f6f6f6;
+  --border:#e8e8e8;--green:#27AE60;--green-l:#EAF7EE;
+  --blue:#2980B9;--blue-l:#EAF3FB;--orange:#E67E22;
+  --font:'Segoe UI',system-ui,Arial,sans-serif
+}
+body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16px;}
+
+/* ─── HEADER ─── */
+.hdr{background:var(--red);position:sticky;top:0;z-index:500;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.hdr-i {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 110px; /* 👈 改用最小高度，允許手機排版時自動長高 */
+  padding: 15px 18px; /* 👈 上下給點留白 */
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.logo img {
+  height: 72px;  
+  width: auto;    
+  object-fit: contain;
+}
+.logo-sq{width:32px;height:32px;background:#fff;border-radius:6px;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:5px}
+.logo-sq span{border-radius:2px}
+.logo-sq .r{background:var(--red)}.logo-sq .g{background:var(--gold)}
+.logo-txt .n{color:#fff;font-size:15px;font-weight:700;line-height:1}
+.logo-txt .s{color:rgba(255,255,255,.7);font-size:9px;letter-spacing:.8px}
+.hdr-r{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.hbtn{background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:7px;padding:8px 14px;cursor:pointer;font-size:15px;display:flex;align-items:center;gap:6px;font-family:var(--font);white-space:nowrap;transition:background .15s,color .15s;font-weight:600}
+.hbtn:hover{background:rgba(255,255,255,.28)}
+.hbtn.on{background:#fff;color:var(--red)}
+.hbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ─── HERO ─── */
+.hero{background:linear-gradient(130deg,#fff6f6 0%,#fff 55%);padding:36px 18px;border-bottom:1px solid var(--border)}
+.hero-i{max-width:1300px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.hero-badge{display:inline-block;background:var(--red-l);color:var(--red);font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase}
+.hero h1{font-size:clamp(22px,3.5vw,38px);font-weight:700;line-height:1.15;margin-bottom:9px}
+.hero h1 em{color:var(--red);font-style:normal}
+.hero p{font-size:16.5px;
+  color:#444;
+  max-width:540px;
+  line-height:1.7;
+  margin-bottom:20px}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn-p{background:var(--red);color:#fff;border:none;padding:11px 22px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font);transition:background .15s}
+.btn-p:hover{background:var(--red-m)}
+.btn-s{background:transparent;color:var(--red);border:2px solid var(--red);padding:9px 20px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font);transition:all .15s}
+.btn-s:hover{background:var(--red-l)}
+.hero-stats{display:flex;gap:10px;flex-shrink:0}
+.sbox{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 18px;text-align:center;min-width:88px}
+.sbox .n{font-size:20.5px;font-weight:750;color:var(--red)}.sbox .l{font-size:13.5px;color:var(--muted);margin-top:6px}
+
+/* ─── PAGE / SCREENS ─── */
+.page{max-width:1300px;margin:0 auto;padding:34px 18px}
+.screen{display:none}.screen.active{display:block}
+.section-head{margin-bottom:22px;text-align:center}
+.section-head .eyebrow{display:inline-block;background:var(--red-l);color:var(--red);font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase}
+.section-head h2{font-size:26.5px;font-weight:700;margin-bottom:6px}
+.section-head p{font-size:14.5px;color:var(--muted);max-width:480px;margin:0 auto}
+
+/* ─── HOME: WHY CHOOSE US ─── */
+.highlight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:26px}
+.highlight-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;transition:transform .15s,box-shadow .15s}
+.highlight-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.highlight-card .ico{width:52px;height:52px;border-radius:99px;background:var(--red-l);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 14px}
+.highlight-card h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.highlight-card p{font-size:13.5px;color:var(--muted);line-height:1.6}
+
+/* ─── STORE INFO ─── */
+.stores-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.store-info-card{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:box-shadow .15s}
+.store-info-card:hover{box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.store-info-card .map-wrap{width:100%;aspect-ratio:10/10;background:var(--bg2)}
+.store-info-card .map-wrap iframe{width:100%;height:100%;border:0;display:block}
+.store-info-card .si-body{padding:18px 20px}
+.store-info-card .si-name{font-size:18px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.si-row{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--muted);margin-bottom:8px;line-height:1.55}
+.si-row svg{width:15px;height:15px;stroke:var(--red);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px}
+.si-row strong{color:var(--text)}
+.si-status{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green);background:var(--green-l);padding:3px 9px;border-radius:99px;margin-top:2px}
+
+/* ─── CONTACT ─── */
+.contact-wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:start}
+.contact-info-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px}
+.contact-info-card h3{font-size:18px;font-weight:700;margin-bottom:16px}
+.ci-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.ci-row .ico{width:36px;height:36px;border-radius:9px;background:var(--red-l);color:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-row .ico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+.ci-row .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin-bottom:2px}
+.ci-row .val{font-size:14.4px;font-weight:600}
+.ci-row .val a{color:var(--text);text-decoration:none}
+.social-row{display:flex;gap:8px;margin-top:6px}
+.social-btn{width:34px;height:34px;border-radius:9px;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--text);text-decoration:none;transition:background .15s,color .15s}
+.social-btn:hover{background:var(--red);color:#fff}
+.social-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+
+.contact-form-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px}
+.contact-form-card h3{font-size:18px;font-weight:700;margin-bottom:16px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.form-row.single{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:14.4px;font-weight:600;color:var(--muted)}
+.form-group input,.form-group textarea{border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14.4px;font-family:var(--font);outline:none;background:#fff}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--red)}
+.form-group textarea{resize:vertical;min-height:120px;line-height:1.5}
+.submit-btn{background:var(--red);color:#fff;border:none;padding:12px;border-radius:9px;font-size:18px;font-weight:700;cursor:pointer;font-family:var(--font);width:100%;transition:background .15s}
+.submit-btn:hover{background:var(--red-m)}
+
+@media(max-width:760px){
+  .hero-stats{display:none}
+  .contact-wrap{grid-template-columns:1fr}
+}
+
+/* ─── FOOTER ─── */
+.footer{background:#1a1a1a;color:#777;padding:28px 18px;margin-top:20px}
+.footer-i{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px;padding-bottom:24px;border-bottom:1px solid #2a2a2a}
+.footer-i .b{font-size:18px;font-weight:700;color:#fff;margin-bottom:6px}
+.footer-i .t{font-size:13.5px;color:#555;line-height:1.6}
+.footer-i h4{font-size:13.5px;font-weight:700;color:#999;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px}
+.footer-i a{display:block;font-size:13.5px;color:#666;margin-bottom:6px;cursor:pointer;text-decoration:none}
+.footer-i a:hover{color:#aaa}
+.footer-bot{max-width:1300px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding-top:18px;font-size:11px;flex-wrap:wrap;gap:8px}
+.lang-switch{display:flex;gap:10px}
+.lang-btn{background:none;border:none;color:#666;font-size:11px;cursor:pointer;font-family:var(--font);padding:0}
+.lang-btn:hover{color:#aaa}.lang-btn.active{color:#fff;font-weight:700}
+
+/* ─── LANG OVERRIDES ─── */
+.zh .en-text{display:none}
+.zh .zh-text{display:inline}
+.en-text{display:inline}
+.zh-text{display:none}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="hdr">
+  <div class="hdr-i">
+    <!--  乾淨完美的結構 -->
+<a class="logo" onclick="showScreen('home')">
+  <img src="https://res.cloudinary.com/dmxdvpbbj/image/upload/v1783792115/iMart_Logo_Website_a1.svg" alt="iMart Oriental Logo">
+</a>
+    <div class="hdr-r">
+      <button class="hbtn on" id="nav-home" onclick="showScreen('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="en-text">Home</span><span class="zh-text">主页</span>
+      </button>
+      <button class="hbtn" id="nav-stores" onclick="showScreen('stores')">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span class="en-text">Store Info</span><span class="zh-text">分店资讯</span>
+      </button>
+      <button class="hbtn" id="nav-contact" onclick="showScreen('contact')">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span class="en-text">Contact Us</span><span class="zh-text">联络我们</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ HOME ═══ -->
+<div class="page screen active" id="screen-home">
+  <div class="hero" style="margin:-34px -18px 34px;border-radius:0">
+    <div class="hero-i">
+      <div>
+        <div class="hero-badge">
+          <span class="en-text">🛍 GLASGOW BEST ASIAN GROCERY STORE</span>
+          <span class="zh-text">🛍 格拉斯哥最棒的亚洲超市</span>
+        </div>
+        <h1>
+          <span class="en-text">Your Taste of <em>Asia</em>,<br>Right Here in Glasgow</span>
+          <span class="zh-text">iMart 爱佳便利，<br>全力满足你的<em>亚洲味蕾</em></span>
+        </h1>
+        <p>
+          <span class="en-text">From steaming Japanese ramen and fiery Korean kimchi, to aromatic South East Asian sauces and plump Chinese dumplings — iMart Oriental brings over 6,000 authentic Asian products straight to Glasgow. Whether you are craving comforting tastes of home or exploring bold new recipes, find everything you need right on your doorstep. Shop online today or visit us in-store!</span>
+          <span class="zh-text">从传统中式调料、日本拉面、韩国零食，到东南亚酱料与冷涷商品 — iMart Oriental 爱佳便利为格拉斯哥带来超过 6,000 款正宗亚洲商品，就为了满足您的亚洲味蕾！</span>
+        </p>
+        <div class="hero-btns">
+          <button class="btn-p" onclick="showScreen('stores')">
+            <span class="en-text">Find Our Stores</span><span class="zh-text">寻找分店</span>
+          </button>
+          <button class="btn-s" onclick="showScreen('contact')">
+            <span class="en-text">Contact Us</span><span class="zh-text">联络我们</span>
+          </button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="sbox"><div class="n">6,000+</div><div class="l"><span class="en-text">Products</span><span class="zh-text">商品</span></div></div>
+        <div class="sbox"><div class="n">3</div><div class="l"><span class="en-text">Glasgow Stores</span><span class="zh-text">格拉斯哥分店</span></div></div>
+        <div class="sbox"><div class="n">✓</div><div class="l"><span class="en-text">Click &amp; Collect</span><span class="zh-text">到店自取</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="eyebrow"><span class="en-text">Why iMart</span><span class="zh-text">为何选择 iMart Oriental 爱佳便利</span></div>
+    <h2><span class="en-text">Why Shop With Us</span><span class="zh-text">选购理由</span></h2>
+    <p><span class="en-text">Everything you love about authentic Asian grocery shopping, made simple.</span><span class="zh-text">正宗亞洲食材購物體驗，簡單方便。</span></p>
+  </div>
+  <div class="highlight-grid">
+    <div class="highlight-card">
+      <div class="ico">🛒</div>
+      <h3><span class="en-text">6,000+ Authentic Products</span><span class="zh-text">6,000+ 正宗商品</span></h3>
+      <p><span class="en-text">From Japan, Korea, Thailand, China and beyond — a huge range of groceries, snacks, sauces and fresh essentials.</span><span class="zh-text">来自中日韩、东南亚等地 — 各式食材、零食、酱料一应俱全。</span></p>
+    </div>
+    <div class="highlight-card">
+      <div class="ico">📍</div>
+      <h3><span class="en-text">3 Glasgow Stores</span><span class="zh-text">三家格拉斯哥分店</span></h3>
+      <p><span class="en-text">Conveniently located in the City Centre, West End and Finnieston, so there's always an iMart Oriental near you.</span><span class="zh-text">市中心、格大和博物馆店，总有一家在您身边。</span></p>
+    </div>
+    <div class="highlight-card">
+      <div class="ico">⏱</div>
+      <h3><span class="en-text">Click &amp; Collect - Coming Soon</span><span class="zh-text">网上下单 · 到店自取 - 快将推出</span></h3>
+      <p><span class="en-text">Order ahead and pick up in-store at a time that suits you — fast, easy and free.</span><span class="zh-text">提前下单，预约时间到店取货，方便快捷。</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STORE INFORMATION ═══ -->
+<div class="page screen" id="screen-stores">
+  <div class="section-head">
+    <div class="eyebrow"><span class="en-text">Visit Us</span><span class="zh-text">欢迎光临</span></div>
+    <h2><span class="en-text">Our Glasgow Stores</span><span class="zh-text">iMart 爱佳便利 分店资讯</span></h2>
+    <p><span class="en-text">Three stores across Glasgow, each stocked with the same great range of authentic Asian groceries.</span><span class="zh-text">格拉斯哥三家分店，总有一家在你身边。</span></p>
+  </div>
+
+  <div class="stores-grid">
+
+    <div class="store-info-card">
+      <div class="map-wrap">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2238.9383530752716!2d-4.260322922442856!3d55.863735973125486!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48884420e4065499%3A0xf93ef2b3fa304f37!2siMart%20Oriental%20City%20Center!5e0!3m2!1sen!2sus!4v1783778951862!5m2!1sen!2sus" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <div class="si-body">
+        <div class="si-name">🏙 <span class="en-text">iMart Oriental City Centre</span><span class="zh-text">iMart 爱佳便利 市中心店</span></div>
+        <div class="si-row">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>217 Hope St., Glasgow G2 2UW</span>
+        </div>
+        <div class="si-row">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span><strong><span class="en-text">Mon–Sun</span><span class="zh-text">周一至周日</span>:</strong> 10:00 – 20:00<br><strong><span class="en-text"></span><span class="zh-text"></span></strong></span>
+        </div>
+        <div class="si-row">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          <span>+44 141 332 7470</span>
+        </div>
+        <span class="si-status">● <span class="en-text">Open until 8:00 PM</span><span class="zh-text">营业至晚上 8 时</span></span>
+      </div>
+    </div>
+
+    <div class="store-info-card">
+      <div class="map-wrap">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2238.434723873266!2d-4.31631872244243!3d55.872473373128756!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48884553b067b4a1%3A0xc599881699dc4515!2siMart%20Oriental!5e0!3m2!1sen!2sus!4v1783779855575!5m2!1sen!2sus" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <div class="si-body">
+        <div class="si-name">🌿 <span class="en-text">iMart Oriental West End</span><span class="zh-text">iMart 爱佳便利 格大店</span></div>
+        <div class="si-row">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>53 Crow Rd., Glasgow G11 7SH</span>
+        </div>
+        <div class="si-row">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span><strong><span class="en-text">Mon–Sun</span><span class="zh-text">周一至周日</span>:</strong> 10:00 – 20:00<br><strong><span class="en-text"></span><span class="zh-text"></span></strong></span>
+        </div>
+        <div class="si-row">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          <span>+44 7410 469898</span>
+        </div>
+        <span class="si-status">● <span class="en-text">Open until 8:00 PM</span><span class="zh-text">营业至晚上 8 时</span></span>
+      </div>
+    </div>
+
+    <div class="store-info-card">
+      <div class="map-wrap">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2238.7819738670833!2d-4.292549422442729!3d55.86644907312658!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x488845aa829c5771%3A0xf9f0506cd9c6a1b1!2siMart%20Oriental%20Finneston!5e0!3m2!1sen!2sus!4v1783782419042!5m2!1sen!2sus" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+        <div class="si-body">
+        <div class="si-name">⚓ <span class="en-text">iMart Oriental Finnieston</span><span class="zh-text">iMart 爱佳便利 博物馆店</span></div>
+        <div class="si-row">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>1303 Argyle St., Glasgow G3 8TL</span>
+        </div>
+        <div class="si-row">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span><strong><span class="en-text">Mon–Sat</span><span class="zh-text">周一至周日</span>:</strong> 10:00 – 21:00<br><strong><span class="en-text"></span><span class="zh-text"></span></strong></span>
+        </div>
+        <div class="si-row">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          <span>+44 141 339 5383</span>
+        </div>
+        <span class="si-status">● <span class="en-text">Open until 9:00 PM</span><span class="zh-text">营业至晚上 9 时</span></span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ CONTACT US ═══ -->
+<div class="page screen" id="screen-contact">
+  <div class="section-head">
+    <div class="eyebrow"><span class="en-text">Get In Touch</span><span class="zh-text">联络我们</span></div>
+    <h2><span class="en-text">Contact Us</span><span class="zh-text">联络我们</span></h2>
+    <p><span class="en-text">Questions, feedback or suggestions? We'd love to hear from you.</span><span class="zh-text">如果有任何问题、意见或建议？欢迎随时联络我们。</span></p>
+  </div>
+
+  <div class="contact-wrap">
+    <div class="contact-info-card">
+      <h3><span class="en-text">Reach Us Directly</span><span class="zh-text">联络方式</span></h3>
+      <div class="ci-row">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div>
+          <div class="lbl"><span class="en-text">Email</span><span class="zh-text">电邮</span></div>
+          <div class="val"><a href="mailto:hello@imartoriental.co.uk">imart.westend@gmail.com</a></div>
+        </div>
+      </div>
+      <div class="ci-row">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+        <div>
+          <div class="lbl"><span class="en-text">Phone</span><span class="zh-text">联络电话</span></div>
+          <div class="val"><a href="tel:+447410469898">+44 7410 469898</a></div>
+        </div>
+      </div>
+      <div class="ci-row">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div>
+          <div class="lbl"><span class="en-text">Head Office</span><span class="zh-text">总部地址</span></div>
+          <div class="val">53 Crow Rd., Glasgow G11 7SH</div>
+        </div>
+      </div>
+      <div class="ci-row">
+        <div class="ico">✦</div>
+        <div>
+          <div class="lbl"><span class="en-text">Follow Us</span><span class="zh-text">社交媒体</span></div>
+          <div class="social-row">
+            <a class="social-btn" href="#" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+            <a class="social-btn" href="#" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+            <a class="social-btn" href="#" aria-label="WeChat" title="WeChat"><svg viewBox="0 0 24 24"><circle cx="9" cy="10" r="6"/><circle cx="17" cy="15" r="5"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form-card">
+  <h3><span class="en-text">Send Us a Message</span><span class="zh-text">发送讯息</span></h3>
+  
+  <!-- 1. 我們在 Form 加上了 Web3Forms 的收件網址 -->
+  <form id="inquiryForm" action="https://api.web3forms.com/submit" method="POST" onsubmit="return submitInquiry(event)">
+    
+    <!-- 2. 這行隱藏欄位必填！放入你的 Key，系統才知道要寄給誰 -->
+    <input type="hidden" name="access_key" value="28c99ff7-c5cd-45be-af3a-070ddf786806">
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label><span class="en-text">Name</span><span class="zh-text">姓名</span></label>
+        <!-- 3. 注意：每個輸入框都必須加上 name 屬性，信件裡才會顯示對應欄位 -->
+        <input type="text" id="cName" name="customer_name" placeholder="Dumpling Chan" required>
+      </div>
+      <div class="form-group">
+        <label><span class="en-text">Email</span><span class="zh-text">电邮</span></label>
+        <input type="email" id="cEmail" name="customer_email" placeholder="jane@email.com" required>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label><span class="en-text">Message</span><span class="zh-text">讯息内容</span></label>
+        <textarea id="cMessage" name="customer_message" placeholder="How can we help?" required></textarea>
+      </div>
+    </div>
+    <button type="submit" class="submit-btn"><span class="en-text">Submit Inquiry</span><span class="zh-text">送出查询</span></button>
+  </form>
+</div>
+  </div>
+</div>
+
+<script>
+function showScreen(s) {
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.getElementById('screen-'+s).classList.add('active');
+  document.querySelectorAll('.hdr-r .hbtn').forEach(el=>el.classList.remove('on'));
+  const navBtn = document.getElementById('nav-'+s);
+  if(navBtn) navBtn.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function submitInquiry(e) {
+  e.preventDefault(); // 阻止網頁跳轉
+  
+  const form = document.getElementById('inquiryForm');
+  const formData = new FormData(form);
+
+  // 彈出提示，讓顧客知道正在傳送中
+  alert('⏳ Sending your message... Please wait.\n正在传送讯息，请稍候...');
+
+  // 使用 Fetch API 將資料非同步發送到 Web3Forms
+  fetch(form.action, {
+    method: form.method,
+    body: formData
+  })
+  .then(response => {
+    if (response.ok) {
+      alert('✓ Thank you! Your message has been sent successfully.\n✓ 感谢您的查询！讯息已成功送出，我们会尽快回覆您。');
+      form.reset(); // 清空表單
+    } else {
+      alert('❌ Something went wrong. Please try again later.\n传送失败，请稍后再试。');
+    }
+  })
+  .catch(error => {
+    alert('❌ Connection error. Please check your internet.\n网路连线错误，请检查网路状态。');
+  });
+
+  return false;
+}
+
+// ─── LANGUAGE SWITCHER ───
+function setLang(lang) {
+  document.body.classList.toggle('zh', lang==='zh');
+  document.getElementById('btn-en').classList.toggle('active', lang==='en');
+  document.getElementById('btn-zh').classList.toggle('active', lang==='zh');
+  localStorage.setItem('imart_lang', lang);
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  const saved = localStorage.getItem('imart_lang');
+  if(saved) setLang(saved);
+});
+</script>
+
+<footer class="footer">
+  <div class="footer-i">
+    <div>
+      <div class="b">iMart Oriental</div>
+      <div class="t"><span class="en-text">Authentic Asian groceries in Glasgow</span><span class="zh-text">格拉斯哥最棒的亚洲超市</span></div>
+    </div>
+    <div>
+      <h4><span class="en-text">Site</span><span class="zh-text">网站</span></h4>
+      <a onclick="showScreen('home')"><span class="en-text">Home</span><span class="zh-text">主页</span></a>
+      <a onclick="showScreen('stores')"><span class="en-text">Store Info</span><span class="zh-text">分店资讯</span></a>
+      <a onclick="showScreen('contact')"><span class="en-text">Contact Us</span><span class="zh-text">联络我们</span></a>
+    </div>
+    <div>
+      <h4><span class="en-text">Stores</span><span class="zh-text">门店</span></h4>
+      <a onclick="showScreen('stores')">iMart Oriental City Centre</a>
+      <a onclick="showScreen('stores')">iMart Oriental West End</a>
+      <a onclick="showScreen('stores')">iMart Oriental Finnieston</a>
+    </div>
+    <div>
+      <h4><span class="en-text">Contact</span><span class="zh-text">联络方式</span></h4>
+      <a href="mailto:imart.westend@gmail.com">imart.westend@gmail.com</a>
+      <a href="tel:+447410469898">+44 7410 469898</a>
+    </div>
+  </div>
+  <div class="footer-bot">
+    <span>© 2026 iMart Oriental · Glasgow, Scotland</span>
+    <div class="lang-switch">
+      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">English</button>
+      <span style="color:#333">|</span>
+      <button class="lang-btn" id="btn-zh" onclick="setLang('zh')">中文</button>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
