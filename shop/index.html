@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>iMart Oriental Shop (TEST)</title>
+<meta name="claude:search" content="A test version of an Asian grocery web shop for a Glasgow store, with a product catalogue, basket, click-and-collect or local delivery checkout and a simulated card payment. It also has a simple staff screen in Chinese for picking orders and updating their status. Red header, white product cards, mobile first.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#d71216;--red-l:#FDECEA;--red-m:#b30f15;--gold:#D4A017;--text:#1a1a1a;--muted:#555;--bg2:#f4f4f4;--border:#e3e3e3;--green:#1f7a3a;--green-l:#e6f4ea;--font:'Segoe UI',system-ui,-apple-system,'PingFang HK','Noto Sans HK',Arial,sans-serif}
+body{font-family:var(--font);background:var(--bg2);color:var(--text);font-size:16px}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+.test-bar{background:#1a1a1a;color:#f2c14e;font-size:13px;text-align:center;padding:6px 10px;font-weight:600}
+.test-bar a{color:#fff}
+.hdr{background:var(--red);position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.hdr-i{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;flex-direction:column;line-height:1;text-decoration:none;cursor:pointer}
+.logo .a{color:#fff;font-size:26px;font-weight:800;letter-spacing:-.5px}
+.logo .b{color:#1a1a1a;font-size:10px;font-weight:700;letter-spacing:4px}
+.cart-btn{order:2;margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;color:var(--red);border:none;border-radius:999px;padding:0 16px;height:44px;font-weight:700;font-size:15px}
+.cart-btn svg{width:18px;height:18px}
+.search{order:3;flex:1 1 100%;display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:0 12px;height:44px}
+.search input{border:none;outline:none;flex:1;background:transparent;font-size:15px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+.mode{display:flex;gap:8px;margin:12px 0 4px}
+.mode button{flex:1;min-height:52px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#333;font-weight:600;font-size:14px;line-height:1.25}
+.mode button small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.mode button.on{border:2px solid var(--red);background:var(--red-l);color:var(--red-m)}
+.mode button.on small{color:var(--red-m)}
+.mode-note{font-size:13px;color:var(--muted);margin:6px 2px 12px}
+.offer{background:#1a1a1a;color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.offer .e{font-size:12px;font-weight:700;letter-spacing:1px;color:#f2c14e}
+.offer .t{font-size:20px;font-weight:800;margin:4px 0}
+.offer .s{font-size:14px;color:#ddd}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1px solid #d5d5d5;background:#fff;color:#333;border-radius:999px;padding:0 14px;height:40px;font-size:14px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card.oos{opacity:.55}
+.ph{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:rgba(0,0,0,.55);text-align:center;padding:8px}
+.card .b{padding:10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.tag{align-self:flex-start;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px}
+.tag.offer-t{background:var(--red);color:#fff}
+.tag.age{background:#f2c14e;color:#1a1a1a}
+.nm{font-size:14px;font-weight:600;line-height:1.3}
+.sub{font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px;gap:6px}
+.price{font-size:17px;font-weight:800}
+.price s{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+.add{width:44px;height:44px;border-radius:10px;border:none;background:var(--red);color:#fff;font-size:22px;font-weight:700}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:36px;height:40px;border-radius:9px;border:1px solid #ccc;background:#fff;font-size:18px;font-weight:700}
+.step span{min-width:20px;text-align:center;font-weight:700}
+.oos-l{font-size:12px;font-weight:700;color:var(--muted)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.view{display:none}.view.on{display:block}
+.panel{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+.panel h2{font-size:17px;margin-bottom:10px}
+.back{display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:var(--red-m);font-weight:600;padding:12px 0;font-size:15px}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.line:last-child{border-bottom:none}
+.line .n{flex:1}
+.sum{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
+.sum.t{font-size:19px;font-weight:800;border-top:1px solid #eee;margin-top:6px;padding-top:10px}
+.warn{background:#fff8e1;color:#5c4400;border-radius:8px;padding:10px;font-size:13px;margin:8px 0}
+.err{background:var(--red-l);color:var(--red-m);border-radius:8px;padding:10px;font-size:13px;margin:8px 0}
+.ok{color:var(--green);font-size:13px;font-weight:600;margin-top:4px}
+.bad{color:var(--red-m);font-size:13px;font-weight:600;margin-top:4px}
+.big{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;height:54px;border:none;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:16px}
+.big.dark{background:#1a1a1a}
+.big:disabled{background:#bbb;cursor:not-allowed}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fld label{font-size:13px;font-weight:600}
+.fld input,.fld select,.fld textarea{height:44px;border:1px solid #ccc;border-radius:10px;padding:0 12px;font-size:15px;background:#fff}
+.fld textarea{height:70px;padding:10px 12px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.slot{min-height:44px;border-radius:10px;border:1px solid #ccc;background:#fff;font-size:13px}
+.slot.on{border:2px solid var(--red);background:var(--red-l);color:var(--red-m);font-weight:700}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:8px 0}
+.chk input{width:20px;height:20px;accent-color:var(--red);flex-shrink:0}
+.stripe{max-width:420px;margin:20px auto;background:#fff;border-radius:14px;padding:20px}
+.stripe .brand{font-weight:800;color:#635bff;margin-bottom:6px}
+.done{text-align:center;padding:30px 16px}
+.done .tick{width:64px;height:64px;border-radius:50%;background:var(--green-l);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:32px;font-weight:800}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+/* admin */
+.adm-h{background:#1a1a1a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-bottom:1px solid #ddd}
+.tabs button{border:none;background:none;padding:12px 0;font-size:14px;color:#444;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--red);font-weight:700;border-bottom-color:var(--red)}
+.ord{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+.ord h3{font-size:17px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;margin:4px 4px 0 0;background:#eee}
+.pill.y{background:#f2c14e}.pill.g{background:var(--green-l);color:var(--green)}.pill.r{background:var(--red-l);color:var(--red-m)}
+.pick{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee;font-size:15px}
+.pick input{width:22px;height:22px;accent-color:var(--red)}
+.pick .n{flex:1}
+.pick.gone .n{text-decoration:line-through;color:#888}
+.mini{min-height:36px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:12px;padding:0 8px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn2{min-height:46px;border-radius:10px;border:1px solid #ccc;background:#fff;font-weight:600}
+@media(min-width:760px){.search{flex:1 1 auto;order:2;max-width:480px}.cart-btn{order:3}}
+</style>
+</head>
+<body>
+<div class="test-bar">測試版 TEST SHOP · 貨品和價錢都是虛擬的，不會真的收款 · <a href="#admin">店員後台</a></div>
+
+<header class="hdr">
+  <div class="hdr-i">
+    <a class="logo" href="#shop" aria-label="iMart Oriental shop home"><span class="a">iMart</span><span class="b">ORIENTAL</span></a>
+    <label class="search" for="q"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" placeholder="Search noodles, kimchi, 水餃…" autocomplete="off"></label>
+    <button class="cart-btn" id="cartBtn" aria-label="View basket"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg><span id="cartLbl">£0.00</span></button>
+  </div>
+</header>
+
+<!-- SHOP -->
+<main class="wrap view on" id="v-shop">
+  <div class="mode" role="group" aria-label="Collection or delivery">
+    <button data-mode="collect">Collect in store<small>West End · free</small></button>
+    <button data-mode="delivery">Delivery<small>G11 · G13 · G14 · G20</small></button>
+  </div>
+  <p class="mode-note" id="modeNote"></p>
+  <div class="offer"><div class="e">THIS WEEK'S OFFERS</div><div class="t">Winter warmers: dumplings, noodles and hotpot</div><div class="s">Free delivery on orders over £40</div></div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- CART -->
+<main class="wrap view" id="v-cart">
+  <button class="back" data-go="shop">‹ Continue shopping</button>
+  <div class="panel"><h2>Your basket</h2><div id="cartLines"></div></div>
+  <div class="panel" id="cartSum"></div>
+  <button class="big" id="toCheckout">Checkout</button>
+</main>
+
+<!-- CHECKOUT -->
+<main class="wrap view" id="v-checkout">
+  <button class="back" data-go="cart">‹ Back to basket</button>
+  <div class="panel">
+    <h2>How would you like it?</h2>
+    <div class="mode" role="group" aria-label="Collection or delivery" id="mode2">
+      <button data-mode="collect">Collect in store<small>Free · min £15</small></button>
+      <button data-mode="delivery">Delivery<small>£3.99 · min £30</small></button>
+    </div>
+    <div id="delFields" style="margin-top:12px">
+      <div class="fld"><label for="pc">Postcode</label><input id="pc" placeholder="e.g. G11 7SH" autocomplete="postal-code"><div id="pcMsg"></div></div>
+      <div class="fld"><label for="addr">Address</label><textarea id="addr" placeholder="Flat, street" autocomplete="street-address"></textarea></div>
+    </div>
+    <div class="fld"><label id="slotLbl">Time</label><div class="slots" id="slots"></div></div>
+  </div>
+  <div class="panel">
+    <h2>Your details</h2>
+    <div class="fld"><label for="nm">Name</label><input id="nm" autocomplete="name"></div>
+    <div class="fld"><label for="ph">Mobile</label><input id="ph" type="tel" autocomplete="tel"></div>
+    <div class="fld"><label for="em">Email (for your receipt)</label><input id="em" type="email" autocomplete="email"></div>
+    <p class="sub">If an item is out of stock, we refund it to your card.</p>
+    <label class="chk" id="ageRow"><input type="checkbox" id="age"> <span>I confirm I am 18 or over. Photo ID will be checked on collection or delivery (Challenge 25).</span></label>
+  </div>
+  <div class="panel" id="coSum"></div>
+  <div id="coErr"></div>
+  <button class="big dark" id="pay">Pay securely</button>
+  <p class="foot">Apple Pay, Google Pay and cards, processed by Stripe</p>
+</main>
+
+<!-- FAKE STRIPE -->
+<main class="wrap view" id="v-stripe">
+  <div class="stripe">
+    <div class="brand">stripe <span style="color:#888;font-weight:600;font-size:12px">TEST MODE</span></div>
+    <p class="sub" style="margin-bottom:12px">這一頁代表 Stripe 的付款頁。正式版會跳到 Stripe 網站付款，iMart 不會經手卡資料。</p>
+    <div class="sum t" style="border:none;margin:0 0 12px;padding:0"><span>iMart Oriental</span><span id="stripeAmt"></span></div>
+    <div class="fld"><label for="card">Card number</label><input id="card" value="4242 4242 4242 4242" inputmode="numeric"></div>
+    <button class="big" style="background:#635bff" id="stripePay">Pay</button>
+    <button class="back" data-go="checkout" style="width:100%;justify-content:center">Cancel</button>
+  </div>
+</main>
+
+<!-- DONE -->
+<main class="wrap view" id="v-done">
+  <div class="panel done" id="doneBox"></div>
+</main>
+
+<!-- ADMIN -->
+<div class="view" id="v-admin" lang="zh-Hant">
+  <div class="adm-h"><div><div style="font-size:19px;font-weight:800">網上訂單 · West End</div><div style="font-size:12px;color:#bbb" id="admStat"></div></div><a href="#shop" style="color:#fff;font-size:13px">回到網店</a></div>
+  <div class="tabs" id="admTabs"></div>
+  <div class="wrap" style="padding-top:12px" id="admList"></div>
+  <div class="wrap"><button class="btn2" id="reset" style="width:100%">清除所有測試訂單</button></div>
+</div>
+
+<script>
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ZONES=['G11','G13','G14','G20'];
+const RULES={collectMin:15,delMin:30,fee:3.99,freeOver:40};
+const CATS=[['all','All'],['noodles','Noodles'],['frozen','Frozen'],['sauce','Sauces'],['rice','Rice & grains'],['snacks','Snacks'],['drinks','Drinks'],['alcohol','Alcohol 18+']];
+const COL={noodles:'#fde2c8',frozen:'#d6ebfa',sauce:'#f6d3cf',rice:'#e9e4cf',snacks:'#fbe9a6',drinks:'#d4f0e0',alcohol:'#e2d9f3'};
+const P=[
+['p01','Xiang Yuan Pork Dumplings','香源肉水餃 · 400g','frozen',3.29,3.89],
+['p02','Prawn Wontons','鮮蝦雲吞 · 300g','frozen',4.49],
+['p03','Pork Bao Buns','叉燒包 · 6 pcs','frozen',3.99],
+['p04','Fish Balls','魚蛋 · 400g','frozen',2.99],
+['p05','Hotpot Beef Slices','火鍋肥牛 · 400g','frozen',6.49],
+['p06','Shin Ramyun','辛拉麵 · 5 pack','noodles',4.79],
+['p07','Super Q Noodles','Super Q 麵 · 4 pack','noodles',2.49],
+['p08','Udon Noodles','烏冬 · 3 × 200g','noodles',2.29],
+['p09','Rice Vermicelli','米粉 · 400g','noodles',1.69],
+['p10','Instant Pho','越南河粉 · 6 pack','noodles',4.29,null,true],
+['p11','Hikari Miso Paste','光味噌 · 750g','sauce',4.99],
+['p12','Lee Kum Kee Oyster Sauce','李錦記蠔油 · 510g','sauce',2.89],
+['p13','Light Soy Sauce','生抽 · 500ml','sauce',1.99],
+['p14','Hotpot Soup Base','火鍋湯底 · 220g','sauce',3.49,3.99],
+['p15','Gochujang','韓式辣椒醬 · 500g','sauce',4.19],
+['p16','Jasmine Rice','香米 · 5kg','rice',9.99],
+['p17','Green Farm Mixed Grains','綠農五穀米 · 1kg','rice',3.79],
+['p18','Sushi Rice','壽司米 · 1kg','rice',3.49],
+['p19','Shrimp Crackers','蝦片 · 100g','snacks',1.29],
+['p20','Pocky Chocolate','Pocky 朱古力棒','snacks',1.79],
+['p21','Seaweed Snack','紫菜脆片 · 3 pack','snacks',1.99,null,true],
+['p22','Vita Lemon Tea','維他檸檬茶 · 6 × 250ml','drinks',3.29],
+['p23','Ramune Soda','彈珠汽水 · 200ml','drinks',1.89],
+['p24','Jinro Is Back Soju','真露燒酒 · 350ml · 16.5%','alcohol',5.99,null,false,true],
+['p25','Hakutsuru Sake','白鶴清酒 · 720ml','alcohol',12.99,null,false,true],
+['p26','Kimchi','韓式泡菜 · 500g','frozen',4.50]
+].map(([id,name,zh,cat,price,was,oos,age])=>({id,name,zh,cat,price,was,oos:!!oos,age:!!age}));
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+
+const S={cart:JSON.parse(LS.get('im_cart','{}')),mode:LS.get('im_mode','collect'),cat:'all',q:'',slot:null,admTab:'new'};
+const $=s=>document.querySelector(s), money=n=>'£'+n.toFixed(2);
+const save=()=>{LS.set('im_cart',JSON.stringify(S.cart));LS.set('im_mode',S.mode)};
+let MEM='[]';const orders=()=>JSON.parse(LS.get('im_orders',MEM));
+const saveOrders=o=>{MEM=JSON.stringify(o);LS.set('im_orders',MEM)};
+
+function totals(){
+  const items=Object.entries(S.cart).filter(([id,q])=>q>0&&byId[id]);
+  const count=items.reduce((a,[,q])=>a+q,0);
+  const sub=items.reduce((a,[id,q])=>a+byId[id].price*q,0);
+  const del=S.mode==='delivery';
+  const fee=del&&sub<RULES.freeOver?RULES.fee:0;
+  const min=del?RULES.delMin:RULES.collectMin;
+  const age=items.some(([id])=>byId[id].age);
+  return {items,count,sub,fee,total:sub+fee,min,short:Math.max(0,min-sub),toFree:del?Math.max(0,RULES.freeOver-sub):0,age,del};
+}
+function setQty(id,d){S.cart[id]=Math.max(0,(S.cart[id]||0)+d);if(!S.cart[id])delete S.cart[id];save();render()}
+
+function renderShop(){
+  $('#chips').innerHTML=CATS.map(([k,l])=>`<button class="chip${S.cat===k?' on':''}" data-cat="${k}">${l}</button>`).join('');
+  const q=S.q.trim().toLowerCase();
+  const list=P.filter(p=>(S.cat==='all'||p.cat===S.cat)&&(!q||(p.name+' '+p.zh).toLowerCase().includes(q)));
+  $('#grid').innerHTML=list.length?list.map(p=>{
+    const n=S.cart[p.id]||0;
+    const ctl=p.oos?'<span class="oos-l">Out of stock</span>':n?`<div class="step"><button aria-label="Remove one ${p.name}" data-q="${p.id}" data-d="-1">−</button><span>${n}</span><button aria-label="Add one ${p.name}" data-q="${p.id}" data-d="1">+</button></div>`:`<button class="add" aria-label="Add ${p.name}" data-q="${p.id}" data-d="1">+</button>`;
+    return `<article class="card${p.oos?' oos':''}"><div class="ph" style="background:${COL[p.cat]}" aria-hidden="true">${p.zh.split(' ·')[0]}</div><div class="b">${p.was?'<span class="tag offer-t">OFFER</span>':''}${p.age?'<span class="tag age">18+</span>':''}<span class="nm">${p.name}</span><span class="sub">${p.zh}</span><div class="row"><span class="price">${money(p.price)}${p.was?`<s>${money(p.was)}</s>`:''}</span>${ctl}</div></div></article>`;
+  }).join(''):'<div class="empty">No products found</div>';
+}
+function renderMode(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
+  $('#modeNote').textContent=S.mode==='collect'?'Collect from 53 Crow Road, G11 7SH · Open daily 10:00–20:00 · Minimum order £15':'Same-day delivery to G11, G13, G14, G20 · Minimum order £30 · £3.99, free over £40';
+}
+function sumHtml(t){
+  let h=`<div class="sum"><span>Subtotal (${t.count} item${t.count===1?'':'s'})</span><span>${money(t.sub)}</span></div>`;
+  if(t.del)h+=`<div class="sum"><span>Delivery</span><span>${t.fee?money(t.fee):'Free'}</span></div>`;
+  if(t.short>0)h+=`<div class="err">Minimum order for ${t.del?'delivery':'collection'} is ${money(t.min)}. Add ${money(t.short)} more.</div>`;
+  else if(t.del&&t.toFree>0)h+=`<div class="warn">Add ${money(t.toFree)} more for free delivery</div>`;
+  return h+`<div class="sum t"><span>Total</span><span>${money(t.total)}</span></div>`;
+}
+function renderCart(){
+  const t=totals();
+  $('#cartLines').innerHTML=t.items.length?t.items.map(([id,q])=>{const p=byId[id];return `<div class="line"><div class="n"><div class="nm">${p.name}${p.age?' <span class="tag age">18+</span>':''}</div><div class="sub">${money(p.price)} each</div></div><div class="step"><button aria-label="Remove one" data-q="${id}" data-d="-1">−</button><span>${q}</span><button aria-label="Add one" data-q="${id}" data-d="1">+</button></div><strong style="width:64px;text-align:right">${money(p.price*q)}</strong></div>`}).join(''):'<div class="empty">Your basket is empty</div>';
+  $('#cartSum').innerHTML=sumHtml(t);
+  $('#toCheckout').disabled=!t.items.length||t.short>0;
+}
+function slotsFor(){
+  const now=new Date(),h=now.getHours(),out=[];
+  if(S.mode==='delivery'){ if(h>=11&&h<19)out.push(['ASAP','Today, about 60 min']); [[12,14],[14,16],[16,18],[18,20]].forEach(([a,b])=>{if(a>h)out.push([`Today ${a}:00–${b}:00`,`Today ${a}:00–${b}:00`])});}
+  else{[[10,12],[12,14],[14,16],[16,18],[18,20]].forEach(([a,b])=>{if(a>=h+2||(h<10))out.push([`Today ${a}:00–${b}:00`,`Today ${a}:00–${b}:00`])});}
+  [[12,14],[16,18]].forEach(([a,b])=>out.push([`Tomorrow ${a}:00–${b}:00`,`Tomorrow ${a}:00–${b}:00`]));
+  return out;
+}
+function pcOk(){const v=$('#pc').value.trim().toUpperCase().replace(/\s+/g,'');const m=v.match(/^G\d{1,2}/);return m&&ZONES.includes(m[0])&&v.length>=5}
+function renderCheckout(){
+  const t=totals();
+  $('#delFields').style.display=t.del?'block':'none';
+  $('#slotLbl').textContent=t.del?'Delivery time':'Collection time';
+  const sl=slotsFor(); if(!sl.some(s=>s[0]===S.slot))S.slot=sl[0][0];
+  $('#slots').innerHTML=sl.map(([k,l])=>`<button class="slot${k===S.slot?' on':''}" data-slot="${k}">${l}</button>`).join('');
+  const pc=$('#pc').value.trim();
+  $('#pcMsg').innerHTML=!t.del||!pc?'':pcOk()?'<div class="ok">We deliver to this postcode</div>':'<div class="bad">Sorry, we only deliver to G11, G13, G14 and G20 for now. You can choose Collect in store.</div>';
+  $('#ageRow').style.display=t.age?'flex':'none';
+  $('#coSum').innerHTML=sumHtml(t);
+  $('#pay').textContent='Pay '+money(t.total)+' securely';
+}
+function validate(){
+  const t=totals(),e=[];
+  if(!t.items.length)e.push('Your basket is empty.');
+  if(t.short>0)e.push(`Minimum order is ${money(t.min)}.`);
+  if(t.del&&!pcOk())e.push('Enter a postcode in G11, G13, G14 or G20.');
+  if(t.del&&!$('#addr').value.trim())e.push('Enter your address.');
+  if(!$('#nm').value.trim())e.push('Enter your name.');
+  if(!/^[0-9+ ]{10,}$/.test($('#ph').value.trim()))e.push('Enter your mobile number.');
+  if(!/^\S+@\S+\.\S+$/.test($('#em').value.trim()))e.push('Enter a valid email.');
+  if(t.age&&!$('#age').checked)e.push('Confirm you are 18 or over to buy alcohol.');
+  return e;
+}
+function placeOrder(){
+  const t=totals(),os=orders();
+  const no=1001+os.length;
+  const o={no,at:new Date().toISOString(),mode:S.mode,slot:S.slot,name:$('#nm').value.trim(),phone:$('#ph').value.trim(),email:$('#em').value.trim(),pc:$('#pc').value.trim().toUpperCase(),addr:$('#addr').value.trim(),
+    lines:t.items.map(([id,q])=>({id,name:byId[id].name,zh:byId[id].zh,q,price:byId[id].price,picked:false,oos:false})),sub:t.sub,fee:t.fee,total:t.total,age:t.age,status:'new'};
+  os.unshift(o);saveOrders(os);S.cart={};save();
+  $('#doneBox').innerHTML=`<div class="tick">✓</div><h2 style="margin-bottom:6px">Thank you, order #${no} is placed</h2><p class="sub" style="margin-bottom:14px">${o.mode==='delivery'?'Delivery to '+o.pc:'Collect at iMart West End, 53 Crow Road'} · ${o.slot}</p><p style="font-size:15px;margin-bottom:6px">Paid ${money(o.total)}. A receipt would be emailed to ${o.email}.</p>${o.age?'<p class="sub">Your order has alcohol: please have photo ID ready.</p>':''}<p class="sub" style="margin-top:14px">測試版：去 <a href="#admin">店員後台</a> 看看這張訂單。</p><button class="big" style="margin-top:18px" data-go="shop">Back to shop</button>`;
+  location.hash='#done';
+}
+
+const ST=[['new','新訂單'],['picking','揀貨中'],['ready','待取/待送'],['done','完成']];
+function renderAdmin(){
+  const os=orders();
+  const today=os.filter(o=>new Date(o.at).toDateString()===new Date().toDateString());
+  $('#admStat').textContent=`今日 ${today.length} 張 · ${money(today.reduce((a,o)=>a+orderTotal(o),0))}`;
+  $('#admTabs').innerHTML=ST.map(([k,l])=>`<button class="${S.admTab===k?'on':''}" data-tab="${k}">${l} ${os.filter(o=>o.status===k).length}</button>`).join('');
+  const list=os.filter(o=>o.status===S.admTab);
+  $('#admList').innerHTML=list.length?list.map(o=>{
+    const refund=o.lines.filter(l=>l.oos).reduce((a,l)=>a+l.price*l.q,0);
+    const lines=o.lines.map((l,i)=>`<div class="pick${l.oos?' gone':''}"><input type="checkbox" aria-label="已揀 ${l.zh}" data-pick="${o.no}:${i}" ${l.picked?'checked':''} ${l.oos||o.status!=='picking'?'disabled':''}><span class="n">${l.zh.split(' ·')[0]} <span class="sub">${l.name}</span></span><strong>×${l.q}</strong>${o.status==='picking'?`<button class="mini" data-oos="${o.no}:${i}">${l.oos?'有貨':'缺貨'}</button>`:''}</div>`).join('');
+    const t=new Date(o.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    let act='';
+    if(o.status==='new')act=`<button class="big" data-adv="${o.no}">開始揀貨</button>`;
+    else if(o.status==='picking'){const all=o.lines.every(l=>l.picked||l.oos);act=`<button class="big" data-adv="${o.no}" ${all?'':'disabled'}>${o.mode==='delivery'?'揀好了 · 叫 Uber 司機（模擬）':'揀好了 · 通知客人來取'}</button>${all?'':'<p class="foot">全部剔好或標記缺貨後才可以完成</p>'}`}
+    else if(o.status==='ready')act=`<button class="big dark" data-adv="${o.no}">${o.mode==='delivery'?'司機已取貨':'客人已取貨'}</button>`;
+    return `<article class="ord"><div style="display:flex;justify-content:space-between;gap:8px"><h3>#${o.no} · ${o.mode==='delivery'?'送貨 · '+o.pc:'自取'}</h3><strong>${money(orderTotal(o))}</strong></div>
+      <div class="sub">${t} 落單 · ${o.slot} · ${o.name} · ${o.phone}</div>${o.mode==='delivery'?`<div class="sub">${o.addr}</div>`:''}
+      <div>${o.age?'<span class="pill y">有酒類 · 要查證件</span>':''}<span class="pill">已付 ${money(o.total)}</span>${refund?`<span class="pill r">缺貨退款 ${money(refund)}</span>`:''}${o.status==='ready'&&o.mode==='delivery'?'<span class="pill g">司機約 15 分鐘到店（模擬）</span>':''}</div>
+      <div style="margin:8px 0">${lines}</div>${act}</article>`}).join(''):'<div class="empty">沒有訂單。去網店落一張測試訂單試試。</div>';
+}
+const orderTotal=o=>o.total-o.lines.filter(l=>l.oos).reduce((a,l)=>a+l.price*l.q,0);
+function updOrder(no,f){const os=orders();const o=os.find(x=>x.no==no);if(o){f(o);saveOrders(os)}renderAdmin()}
+
+function render(){
+  const t=totals();$('#cartLbl').textContent=money(t.sub)+(t.count?' · '+t.count:'');
+  renderMode();renderShop();renderCart();
+  if(location.hash==='#checkout')renderCheckout();
+  if(location.hash==='#admin')renderAdmin();
+}
+function route(){
+  const v=(location.hash||'#shop').slice(1);
+  const ok=['shop','cart','checkout','stripe','done','admin'].includes(v)?v:'shop';
+  if(ok==='done'&&!$('#doneBox').innerHTML){location.hash='#shop';return}
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
+  document.querySelector('.hdr').style.display=ok==='admin'?'none':'';
+  render();window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a');if(!b)return;
+  const d=b.dataset;
+  if(d.q){setQty(d.q,+d.d);if(location.hash==='#checkout')renderCheckout()}
+  else if(d.cat){S.cat=d.cat;renderShop()}
+  else if(d.mode){S.mode=d.mode;save();render();if(location.hash==='#checkout')renderCheckout()}
+  else if(d.go){location.hash='#'+d.go}
+  else if(d.slot){S.slot=d.slot;renderCheckout()}
+  else if(d.tab){S.admTab=d.tab;renderAdmin()}
+  else if(d.adv){updOrder(d.adv,o=>{o.status={new:'picking',picking:'ready',ready:'done'}[o.status]||o.status})}
+  else if(d.oos){const[n,i]=d.oos.split(':');updOrder(n,o=>{const l=o.lines[i];l.oos=!l.oos;if(l.oos)l.picked=false})}
+  else if(b.id==='cartBtn')location.hash='#cart';
+  else if(b.id==='toCheckout')location.hash='#checkout';
+  else if(b.id==='pay'){const er=validate();$('#coErr').innerHTML=er.length?'<div class="err">'+er.join('<br>')+'</div>':'';if(!er.length){$('#stripeAmt').textContent=money(totals().total);location.hash='#stripe'}}
+  else if(b.id==='stripePay'){b.disabled=true;b.textContent='Processing…';setTimeout(()=>{b.disabled=false;b.textContent='Pay';placeOrder()},900)}
+  else if(b.id==='reset'){if(b.dataset.arm){saveOrders([]);delete b.dataset.arm;b.textContent='清除所有測試訂單';renderAdmin()}else{b.dataset.arm='1';b.textContent='再按一次確認清除'}}
+});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.pick){const[n,i]=d.pick.split(':');updOrder(n,o=>{o.lines[i].picked=e.target.checked})}});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;if(location.hash&&location.hash!=='#shop')location.hash='#shop';renderShop()});
+$('#pc').addEventListener('input',renderCheckout);
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
