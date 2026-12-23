@@ -26,11 +26,13 @@ function totals(){
 }
 // "G11 7SH" → "G11". The last 3 characters are always the inward part, so G1 and G11 never get mixed up.
 function outward(v){const s=String(v||'').toUpperCase().replace(/\s+/g,'');return /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(s)?s.slice(0,-3):null}
-function unit(p){const m=p.size.match(/^(?:(\d+) × )?([\d.]+)(kg|g|ml)$/);if(!m)return '';const q=(m[1]||1)*m[2]*(m[3]==='kg'?1000:1);return gbp(p.price/q*100)+(m[3]==='ml'?'/100ml':'/100g')}
+function unit(p){const m=p.size.match(/^(?:(\d+) × )?([\d.]+)(kg|g|ml|L)$/);if(!m)return '';const q=(m[1]||1)*m[2]*(/kg|L/.test(m[3])?1000:1);return gbp(p.price/q*100)+(/ml|L/.test(m[3])?'/100ml':'/100g')}
 
 /* ─── shared parts ─── */
 const ICON={cart:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20.5" r="1.3"/><circle cx="18.5" cy="20.5" r="1.3"/><path d="M1.5 2.5h3.6l2.6 13h11.6l2.2-9.6H6"/></svg>',find:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M20.5 20.5l-5-5"/></svg>',menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'};
-const pic=(p,big)=>p&&!p.noimg?`<span class="im"><img src="img/${p.id}.jpg" alt="${esc(nm(p))}" ${big?'':'loading="lazy"'} width="640" height="640"></span>`:`<span class="im none"><img src="img/cart.png" alt="">${t('Photo coming soon','相片准备中')}</span>`;
+const tint=p=>(DEPTS.find(d=>d[0]===p.dept)||[])[5]||'#eee';
+const cut=(id,alt='',cls='')=>`<img class="${cls}" src="img/${id}.webp" alt="${esc(alt)}" width="640" height="640">`;
+const pic=(p,big)=>p&&!p.noimg?`<span class="im"><img src="img/${p.id}.webp" alt="${esc(nm(p))}" ${big?'':'loading="lazy"'} width="640" height="640"></span>`:`<span class="im none" style="--c:${tint(p||{})}"><span lang="zh-Hans">${esc((p?.zh||'').split(' ').slice(0,3).join(' '))}</span><small>${t('Photo coming soon','相片准备中')}</small></span>`;
 const bub=p=>p.was?`<span class="bub offer">${t('OFFER!','优惠!')}</span>`:p.tag==='new'?`<span class="bub">${t('NEW!','新品!')}</span>`:p.tag==='back'?`<span class="bub back">${t('IT’S BACK!','回归!')}</span>`:'';
 const price=(p,u)=>`<div class="pr${p.was?' of':''}">${gbp(p.price)}${p.was?`<s>${gbp(p.was)}</s>`:''}${u&&unit(p)?`<span class="pu">${unit(p)}</span>`:''}</div>`;
 function qty(p,cls=''){
@@ -39,19 +41,18 @@ function qty(p,cls=''){
   return n?`<div class="stp ${cls}"><button data-q="${p.id}" data-d="-1" aria-label="${t('Remove one','减少')} ${esc(nm(p))}">−</button><span aria-live="polite">${n}</span><button data-q="${p.id}" data-d="1" aria-label="${t('Add one more','增加')} ${esc(nm(p))}">+</button></div>`
           :`<button class="add" data-q="${p.id}" data-d="1" aria-label="${t('Add to basket:','加入购物篮：')} ${esc(nm(p))}">${t('Add to basket','加入购物篮')}</button>`;
 }
-const card=p=>`<article class="card">${bub(p)}<a href="#p-${p.id}">${pic(p)}<div class="nm">${esc(nm(p))}</div><div class="sz">${[p.size,unit(p)].filter(Boolean).join(' · ')}</div></a>${price(p)}${qty(p)}</article>`;
+const card=p=>`<article class="card"><a href="#p-${p.id}"><span class="ph">${pic(p)}${bub(p)}</span><div class="nm">${esc(nm(p))}</div><div class="sz">${[p.size,unit(p)].filter(Boolean).join(' · ')}</div></a>${price(p)}${qty(p)}</article>`;
 const crumb=a=>`<nav class="crumb" aria-label="Breadcrumb"><a href="#home">${t('Home','主页')}</a>${a.map(([l,h])=>`<span>›</span>${h?`<a href="${h}">${l}</a>`:`<span>${l}</span>`}`).join('')}</nav>`;
 const navLinks=()=>`<a class="of" href="#offers">${t('Offers','优惠')}</a><a href="#new">${t('New in','新品')}</a>`+DEPTS.map(d=>`<a href="#d-${d[0]}">${t(d[1],d[2])}</a>`).join('');
 
 function shell(main){
   const T=totals();
-  return `<div class="test"><div class="w"><span>測試版：產品相片是真的，價錢只作示範，不會收款</span><button data-act="toggleDel">送貨功能：${cfg.delivery?'已顯示（按此隱藏）':'已隱藏（按此預覽）'}</button><a href="#staff">店員後台</a></div></div>
-  <div class="util"><div class="w"><a href="https://www.imartoriental.uk/">${t('About iMart','关于 iMart')}</a><a href="#stores">${t('Our stores','分店资讯')}</a><a href="mailto:hello@imartoriental.uk">${t('Contact us','联络我们')}</a><span class="sp"></span><button data-act="lang">${t('中文','English')}</button></div></div>
-  <header class="hdr"><div class="w"><button class="menu" data-act="menu" aria-label="${t('Menu','目录')}">${ICON.menu}</button><a class="logo" href="#home" aria-label="iMart Oriental, ${t('shop home','主页')}"><img src="img/logo.svg" alt="iMart Oriental" width="127" height="64"></a>
-  <form class="srch" role="search"><input id="q" type="search" value="${esc(S.q)}" placeholder="${t('Search noodles, miso, 汤圆','搜索：汤圆、味噌、noodles')}" aria-label="${t('Search products','搜索商品')}" autocomplete="off"><button aria-label="${t('Search','搜索')}">${ICON.find}</button></form>
-  <a class="bk" href="#basket" aria-label="${t('Basket','购物篮')}, ${T.n}">${ICON.cart}<span id="bk">${gbp(T.sub)}</span></a></div></header>
+  return `<div class="test"><div class="w"><span>測試版：貨品和原價來自銀豹，優惠價只作示範，不會收款</span><button data-act="toggleDel">送貨功能：${cfg.delivery?'已顯示（按此隱藏）':'已隱藏（按此預覽）'}</button><a href="#staff">店員後台</a></div></div>
+  <div class="serv"><div class="w"><span>${cfg.delivery?t(`Free Click &amp; Collect in the West End, or delivery to ${zones()}`,`格大店免费自取，或送货到 ${zones()}`):t('Free Click &amp; Collect from iMart West End, 53 Crow Road, G11 7SH','到 iMart 格大店免费自取：53 Crow Road, G11 7SH')}</span></div></div>
+  <header class="hdr"><div class="w"><div class="hl"><button class="menu" data-act="menu">${ICON.menu}<span>${t('Menu','目录')}</span></button></div><a class="logo" href="#home" aria-label="iMart Oriental, ${t('shop home','主页')}"><img src="img/logo.svg" alt="iMart Oriental" width="127" height="64"></a>
+  <div class="hr"><button class="lang" data-act="lang">${t('中文','English')}</button><a class="bk" href="#basket" aria-label="${t('Basket','购物篮')}, ${T.n}">${ICON.cart}<span id="bk">${gbp(T.sub)}</span></a></div>
+  <form class="srch" role="search"><input id="q" type="search" value="${esc(S.q)}" placeholder="${t('Search noodles, miso, 汤圆','搜索：汤圆、味噌、noodles')}" aria-label="${t('Search products','搜索商品')}" autocomplete="off"><button aria-label="${t('Search','搜索')}">${ICON.find}</button></form></div></header>
   <nav class="nav" aria-label="${t('Departments','分类')}"><div class="w">${navLinks()}</div></nav>
-  <div class="serv"><div class="w"><span>${cfg.delivery?t(`<b>Free collection</b> from iMart West End, or <b>delivery</b> to ${zones()}`,`<b>免费自取</b>：iMart 格大店　<b>送货</b>：${zones()}`):t('<b>Free Click &amp; Collect</b> from iMart West End, 53 Crow Road, G11 7SH','<b>免费到店自取</b>：iMart 格大店，53 Crow Road, G11 7SH')}</span></div></div>
   <main id="main">${main}</main>
   <footer class="ft"><div class="w"><div><span class="logo2"><img src="img/logo.svg" alt="iMart Oriental"></span><p>${t('Authentic Asian groceries in Glasgow','格拉斯哥亚洲超市')}</p></div>
   <div><h4>${t('Shop','购物')}</h4>${DEPTS.map(d=>`<a href="#d-${d[0]}">${t(d[1],d[2])}</a>`).join('')}</div>
@@ -60,39 +61,42 @@ function shell(main){
 }
 
 /* ─── pages ─── */
-const sec=(h,link,body)=>`<section class="sec"><div class="w"><div class="sh"><h2>${h}</h2>${link||''}</div>${body}</div></section>`;
-const all=(h)=>`<a href="${h}">${t('View all','查看全部')}</a>`;
+const sec=(h,body,id='')=>`<section class="sec"${id?` id="${id}"`:''}><div class="w"><h2>${h}</h2>${body}</div></section>`;
 function home(){
-  const hp=['ty-persimmon','cup-seafood','jam-peach'].map(i=>byId[i]);
-  return `<section class="hero"><div class="w"><div><h1>${t('Your taste of <em>Asia</em>, right here in Glasgow','全力满足你的<em>亚洲味蕾</em>')}</h1><p>${t('Order online, then pick up your bag at our West End store. Noodles, sauces, frozen favourites and the snacks you saw on our Instagram.','网上下单，到格大店取货。面食、酱料、冷冻食品，还有我们 Instagram 上介绍过的零食。')}</p><a class="btn" href="#depts">${t('Start shopping','开始选购')}</a></div>
-  <div class="pics">${hp.map(p=>`<a href="#p-${p.id}"><img class="p" src="img/${p.id}.jpg" alt="${esc(nm(p))}"></a>`).join('')}<img class="cart" src="img/cart.png" alt=""></div></div></section>`
-  +sec(t('Shop by department','按分类选购'),'',`<div class="depts" id="depts">${DEPTS.map(d=>`<a href="#d-${d[0]}">${pic(d[4]?byId[d[4]]:null)}${t(d[1],d[2])}</a>`).join('')}<a class="x8" href="#offers">${pic(byId['superq-canton'])}${t('Offers','优惠')}</a><a class="x9" href="#new">${pic(byId['cup-original'])}${t('New in','新品')}</a></div>`)
-  +sec(t('This week’s offers','本周优惠'),all('#offers'),`<div class="rail">${PRODUCTS.filter(p=>p.was).slice(0,5).map(card).join('')}</div>`)
-  +sec(t('New in store','新品上架'),all('#new'),`<div class="rail">${['cup-original','fino','maam','ketchup','soup-soy'].map(i=>card(byId[i])).join('')}</div>`)
-  +sec(t('Shop by country','按国家选购'),'',`<div class="ctry">${COUNTRIES.map(([e,z])=>`<a href="#from-${e.toLowerCase()}">${t(e,z)}<span>${PRODUCTS.filter(p=>p.country===e).length} ${t('products','款')}</span></a>`).join('')}</div>`)
-  +`<section class="how"><div class="w"><div class="c"><img src="img/cart.png" alt=""></div>${[[t('Fill your basket','选好商品'),t(`Minimum order is ${gbp(cfg.collectMin)} for collection.`,`自取最低消费 ${gbp(cfg.collectMin)}。`)],[t('Pick a time','选择时间'),t(`Choose a two-hour slot, from ${cfg.leadHours} hours after you order.`,`每两小时一个时段，下单 ${cfg.leadHours} 小时后可取。`)],[t('Collect in the West End','到格大店取货'),t('53 Crow Road, G11 7SH. We’ll email you when it’s ready.','53 Crow Road, G11 7SH。备好货会发电邮通知。')]].map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('')}</div></section>`;
+  const rail=ids=>`<div class="rail">${ids.map(i=>card(byId[i])).join('')}</div>`;
+  const more=(h,l)=>`<div class="more"><a class="btn o" href="${h}">${l}</a></div>`;
+  const tile=(h,l,c,ids)=>`<a class="tile" href="${h}" style="--c:${c}"><span class="tp">${ids.map(i=>cut(i)).join('')}</span><b>${l}</b></a>`;
+  return `<section class="hero"><div class="w"><div class="ht"><h1>${t('Your taste of Asia, right here in Glasgow','全力满足你的亚洲味蕾')}</h1><p>${t('Order online, collect in the West End.','网上下单，格大店取货。')}</p><a class="btn" href="#depts">${t('Start shopping','开始选购')}</a></div>
+  <div class="hp" aria-hidden="true">${['soup-soy','shin-rose','jam-peach','cup-seafood','ty-persimmon'].map((i,n)=>cut(i,'','h'+n)).join('')}</div></div></section>`
+  +sec(t('New in store','新品上架'),`${rail(['cup-original','fino','maam','ketchup'])}${more('#new',t('Shop new in','查看新品'))}`)
+  +`<section class="sec"><div class="w tiles">${tile('#new',t('New in','新品'),'#f7b7c5',['malatang','cup-original'])}${tile('#offers',t('Offers','优惠'),'#ffc93c',['superq-canton','brownie'])}${tile('#d-sauces-3',t('Miso','味噌'),'#2f6b4f',['miso-red','miso-white'])}</div></section>`
+  +sec(t('Shop by department','按分类选购'),`<div class="depts">${DEPTS.map(d=>`<a href="#d-${d[0]}"><span class="dc" style="--c:${d[5]}">${d[4]?cut(d[4]):`<span class="dz" lang="zh-Hans">${{chilled:'豆腐',drinks:'茶'}[d[0]]}</span>`}</span>${t(d[1],d[2])}</a>`).join('')}</div>`,'depts')
+  +sec(t('This week’s offers','本周优惠'),`${rail(PRODUCTS.filter(p=>p.was).slice(0,4).map(p=>p.id))}${more('#offers',t('Shop offers','查看优惠'))}`)
+  +sec(t('Shop by cuisine','按菜系选购'),`<div class="cuis">${CUISINES.map(([k,e,z,i,c])=>`<a href="#from-${k}" style="--c:${c}">${cut(i)}<b>${t(e,z)}</b></a>`).join('')}</div>`)
+  +`<section class="about"><div class="w"><img src="img/cart.png" alt=""><div><h2>${t('From our shelves to your kitchen','从我们的货架到你的厨房')}</h2><p>${t('iMart Oriental is a Glasgow Asian supermarket. Our West End team picks every online order by hand, from the same shelves you shop in store.','iMart Oriental 是格拉斯哥的亚洲超市。每张网上订单都由格大店同事亲手拣货，和你在店里买到的一样。')}</p><a class="btn w2" href="#stores">${t('Visit the store','门店资讯')}</a></div></div></section>`
+  +sec(t('How Click & Collect works','自取流程'),`<ol class="how">${[[t('Fill your basket','选好商品'),cfg.collectMin?t(`The minimum order is ${gbp(cfg.collectMin)}.`,`最低消费 ${gbp(cfg.collectMin)}。`):t('There’s no minimum order.','没有最低消费。')],[t('Pick a time','选择时间'),t(`Choose a two-hour slot, from ${cfg.leadHours} hours after you order.`,`每两小时一个时段，下单 ${cfg.leadHours} 小时后可取。`)],[t('Collect in the West End','到格大店取货'),t('53 Crow Road, G11 7SH. We’ll email you when it’s ready.','53 Crow Road, G11 7SH。备好货会发电邮通知。')]].map(([h,p])=>`<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>`);
 }
 function list(title,crumbs,base,dept){
-  let L=base.filter(p=>(!dept||S.sub<0||p.sub===S.sub)&&(!S.country||p.country===S.country));
+  let L=base.filter(p=>(!dept||S.sub<0||p.sub===S.sub)&&(!S.country||p.cui===S.country));
   if(S.sort==='low')L=[...L].sort((a,b)=>a.price-b.price);if(S.sort==='high')L=[...L].sort((a,b)=>b.price-a.price);if(S.sort==='az')L=[...L].sort((a,b)=>a.name.localeCompare(b.name));
   L=[...L.filter(p=>!p.oos),...L.filter(p=>p.oos)];
-  const cs=COUNTRIES.filter(([e])=>base.some(p=>p.country===e));
-  return `<div class="w">${crumb(crumbs)}<div class="lh"><h1>${title}</h1></div>
+  const cs=CUISINES.filter(([k])=>base.some(p=>p.cui===k));
+  return `<div class="w">${crumb(crumbs)}<div class="lh c"><h1>${title}</h1></div>
   ${dept?`<div class="chips"><button class="chip${S.sub<0?' on':''}" data-sub="-1">${t('All','全部')}</button>${dept[3].map((s,i)=>`<button class="chip${S.sub===i?' on':''}" data-sub="${i}">${t(...s.split('|'))}</button>`).join('')}</div>`:''}
   <div class="tools"><span class="n">${L.length} ${t(L.length===1?'product':'products','款商品')}</span>
-  ${cs.length>1?`<label><span>${t('Country','国家')}</span><select id="fc" aria-label="${t('Country','国家')}"><option value="">${t('All countries','所有国家')}</option>${cs.map(([e,z])=>`<option value="${e}"${S.country===e?' selected':''}>${t(e,z)}</option>`).join('')}</select></label>`:''}
-  <label><span>${t('Sort by','排序')}</span><select id="so" aria-label="${t('Sort by','排序')}">${[['pop',t('Most popular','最受欢迎')],['low',t('Price: low to high','价格由低至高')],['high',t('Price: high to low','价格由高至低')],['az',t('A to Z','名称')]].map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
+  ${cs.length>1?`<label><span>${t('Cuisine','菜系')}</span><select id="fc" aria-label="${t('Cuisine','菜系')}"><option value="">${t('All cuisines','所有菜系')}</option>${cs.map(([k,e,z])=>`<option value="${k}"${S.country===k?' selected':''}>${t(e,z)}</option>`).join('')}</select></label>`:''}
+  <label><span>${t('Sort by','排序')}</span><select id="so" aria-label="${t('Sort by','排序')}">${[['pop',t('Featured','推荐')],['low',t('Price: low to high','价格由低至高')],['high',t('Price: high to low','价格由高至低')],['az',t('A to Z','名称')]].map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
   ${L.length?`<div class="grid">${L.map(card).join('')}</div>`:`<div class="empty"><img src="img/cart.png" alt=""><p>${t('Nothing here yet. Try another word, or browse the departments.','没有找到商品，试试其他关键词或浏览分类。')}</p><a class="btn" href="#depts">${t('Browse departments','浏览分类')}</a></div>`}<div style="height:64px"></div></div>`;
 }
 function product(p){
-  const d=DEPTS.find(x=>x[0]===p.dept), rel=PRODUCTS.filter(x=>x.dept===p.dept&&x.id!==p.id&&!x.oos).sort((a,b)=>(b.sub===p.sub)-(a.sub===p.sub)).slice(0,5);
+  const d=DEPTS.find(x=>x[0]===p.dept), rel=PRODUCTS.filter(x=>x.dept===p.dept&&x.id!==p.id&&!x.oos).sort((a,b)=>(b.sub===p.sub)-(a.sub===p.sub)||!!a.noimg-!!b.noimg).slice(0,4);
   const other=S.zh?p.name:p.zh;
-  return `<div class="w">${crumb([[t(d[1],d[2]),'#d-'+d[0]],[esc(nm(p))]])}<div class="pd"><div class="l">${bub(p)}${pic(p,1)}</div><div><h1>${esc(nm(p))}</h1><div class="zh" lang="${S.zh?'en':'zh-Hans'}">${esc(other)}</div>${p.size?`<div class="sz" style="margin-top:8px">${p.size}</div>`:''}${price(p,1)}<div class="buy">${qty(p)}</div>
+  return `<div class="w">${crumb([[t(d[1],d[2]),'#d-'+d[0]],[esc(nm(p))]])}<div class="pd"><div class="l" style="--c:${tint(p)}">${pic(p,1)}${bub(p)}</div><div><h1>${esc(nm(p))}</h1><div class="zh" lang="${S.zh?'en':'zh-Hans'}">${esc(other)}</div>${p.size?`<div class="sz" style="margin-top:8px">${p.size}</div>`:''}${price(p,1)}<div class="buy">${qty(p)}</div>
   <div class="info"><b>${t('Free Click & Collect','免费到店自取')}</b>${t('iMart West End, 53 Crow Road, G11 7SH','iMart 格大店，53 Crow Road, G11 7SH')}${cfg.delivery?`<b style="margin-top:10px">${t('Local delivery','本地送货')}</b>${t(`${gbp(cfg.deliveryFee)}, free over ${gbp(cfg.freeOver)}`,`${gbp(cfg.deliveryFee)}，满 ${gbp(cfg.freeOver)} 免运费`)}`:''}</div>
   <details open><summary>${t('Ingredients and allergens','成分与过敏原')}</summary><p>${t('Sample text. Before launch this shows the full ingredients and allergens from the pack label.','示范文字。正式上线前，这里会按包装标签列出全部成分和过敏原。')}</p></details>
-  <details><summary>${t('Storage','储存方法')}</summary><p>${p.dept==='frozen'?t('Keep frozen. Do not refreeze once defrosted.','请冷冻保存，解冻后不要再次冷冻。'):t('Store in a cool, dry place. Check the pack once opened.','请存放于阴凉干燥处，开封后请参考包装说明。')}</p></details>
-  <details><summary>${t('Country of origin','产地')}</summary><p>${t(p.country,(COUNTRIES.find(c=>c[0]===p.country)||[])[1])} ${t('(sample, to be checked against the pack)','（示范，待核对包装）')}</p></details></div></div></div>`
-  +sec(t('You might also like','你可能也喜欢'),all('#d-'+d[0]),`<div class="rail">${rel.map(card).join('')}</div>`);
+  <details><summary>${t('Storage','储存方法')}</summary><p>${p.dept==='frozen'?t('Keep frozen. Do not refreeze once defrosted.','请冷冻保存，解冻后不要再次冷冻。'):p.dept==='chilled'?t('Keep refrigerated. Check the pack for use-by date.','请冷藏保存，保质期请看包装。'):t('Store in a cool, dry place. Check the pack once opened.','请存放于阴凉干燥处，开封后请参考包装说明。')}</p></details>
+</div></div></div>`
+  +sec(t('You might also like','你可能也喜欢'),`<div class="rail">${rel.map(card).join('')}</div>`);
 }
 function sumBox(T,btn){
   const need=T.short>0, pct=Math.min(100,T.sub/T.min*100);
@@ -157,16 +161,17 @@ function staff(){
 }
 
 /* ─── router ─── */
-const has=p=>[p.name,p.zh,p.country,...DEPTS.filter(d=>d[0]===p.dept).flatMap(d=>[d[1],d[2],d[3][p.sub]])].join(' ').toLowerCase();
-const TRAD={湯:'汤',圓:'圆',麵:'面',醬:'酱',餃:'饺',紫:'紫',飯:'饭',餅:'饼',蘭:'兰',穀:'谷',護:'护',髮:'发',檸:'柠',豬:'猪',凍:'冻',飲:'饮',韓:'韩',國:'国',臺:'台',滷:'卤',黃:'黄',軟:'软',麴:'麹',膠:'胶',醋:'醋',果:'果',鮮:'鲜',雞:'鸡',漿:'浆'};
+const has=p=>[p.name,p.zh,...(CUISINES.find(c=>c[0]===p.cui)||[]).slice(1,3),...DEPTS.filter(d=>d[0]===p.dept).flatMap(d=>[d[1],d[2],d[3][p.sub]])].join(' ').toLowerCase();
+// Traditional to Simplified, for every character used in products.js
+const TRAD=Object.fromEntries('亞亚 來来 個个 傳传 凍冻 匯汇 國国 圓圆 團团 場场 塊块 壽寿 婦妇 媽妈 寬宽 寶宝 將将 師师 幹干 廚厨 張张 後后 恆恒 慄栗 戀恋 撈捞 時时 東东 條条 樂乐 樹树 機机 檸柠 歡欢 殼壳 減减 湯汤 滷卤 漿浆 濃浓 灣湾 烏乌 無无 熱热 燒烧 燙烫 營营 瓏珑 發发 碼码 礦矿 節节 籠笼 糧粮 約约 紅红 納纳 紐纽 純纯 紙纸 級级 統统 絲丝 絹绢 維维 羅罗 腸肠 膚肤 臘腊 臺台 與与 華华 萬万 葉叶 蔥葱 蔭荫 薈荟 藥药 蘆芦 蘭兰 蝦虾 螄蛳 蠔蚝 衛卫 裝装 裡里 記记 調调 護护 豐丰 豬猪 貓猫 貨货 費费 資资 賓宾 賣卖 質质 贊赞 軟软 農农 達达 醬酱 鈴铃 錦锦 鍋锅 鎮镇 長长 陽阳 雙双 雜杂 雞鸡 雲云 韓韩 響响 順顺 預预 頭头 風风 飛飞 飯饭 飲饮 餃饺 餅饼 養养 魚鱼 魷鱿 鮮鲜 鰹鲣 鰻鳗 鵝鹅 鹹咸 鹽盐 麗丽 麥麦 麩麸 麴麹 麵面 黃黄 點点 龍龙'.split(' ').map(x=>[...x]));
 const search=q=>{const w=q.toLowerCase().replace(/[^\x00-\x7f]/g,c=>TRAD[c]||c).split(/\s+/).filter(Boolean);return PRODUCTS.filter(p=>{const h=has(p);return w.every(x=>h.includes(x))})};
 let cur='';
 function view(h){
   let m;
   if(h==='staff')return staff();
   let main=home();
-  if(m=h.match(/^d-(.+)/)){const d=DEPTS.find(x=>x[0]===m[1]);if(d)main=list(t(d[1],d[2]),[[t(d[1],d[2])]],PRODUCTS.filter(p=>p.dept===d[0]),d)}
-  else if(m=h.match(/^from-(.+)/)){const c=COUNTRIES.find(x=>x[0].toLowerCase()===m[1]);if(c)main=list(t(c[0],c[1]),[[t(c[0],c[1])]],PRODUCTS.filter(p=>p.country===c[0]))}
+  if(m=h.match(/^d-([a-z]+)/)){const d=DEPTS.find(x=>x[0]===m[1]);if(d)main=list(t(d[1],d[2]),[[t(d[1],d[2])]],PRODUCTS.filter(p=>p.dept===d[0]),d)}
+  else if(m=h.match(/^from-(.+)/)){const c=CUISINES.find(x=>x[0]===m[1]);if(c)main=list(t(c[1],c[2]),[[t(c[1],c[2])]],PRODUCTS.filter(p=>p.cui===c[0]))}
   else if(m=h.match(/^p-(.+)/)){if(byId[m[1]])main=product(byId[m[1]])}
   else if(h==='offers')main=list(t('This week’s offers','本周优惠'),[[t('Offers','优惠')]],PRODUCTS.filter(p=>p.was));
   else if(h==='new')main=list(t('New in store','新品上架'),[[t('New in','新品')]],PRODUCTS.filter(p=>p.tag));
@@ -185,8 +190,8 @@ function render(){
 }
 function route(){
   const h=hash();
-  if(h==='depts'){if(cur!=='home'){cur='home';render()}document.getElementById('depts').scrollIntoView({block:'center'});history.replaceState(null,'','#home');return}
-  if(h!==cur){S.sub=-1;S.country='';S.sort='pop';S.err=[];if(h!=='search')S.q=''}
+  if(h==='depts'){if(cur!=='home'){cur='home';render()}document.getElementById('depts').scrollIntoView({block:'start'});history.replaceState(null,'','#home');return}
+  if(h!==cur){S.sub=+(h.match(/^d-[a-z]+-(\d)/)||[])[1]||(/-0$/.test(h)?0:-1);S.country='';S.sort='pop';S.err=[];if(h!=='search')S.q=''}
   cur=h;render();window.scrollTo(0,0);
 }
 function setCfg(k,v){cfg[k]=v;LS.set('im2_cfg',cfg)}
