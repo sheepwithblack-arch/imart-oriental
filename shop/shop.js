@@ -80,12 +80,19 @@ function home(){
 const inCat=(p,d,s)=>(p.dept===d&&(s==null||p.sub===s))||(p.also&&(s==null?p.also.slice(0,-1)===d:p.also===d+s));
 // Long lists open in steps, so older phones never have to hold a whole department at once
 const STEP=()=>matchMedia('(min-width:900px)').matches?48:24;
-let LIST=[];
+let LIST=[],HEADS=null;
+// In a whole department, products stay together under their sub-department heading
+const subIn=(p,d)=>p.dept===d?p.sub:+p.also.slice(-1);
+const cards=(from,to)=>LIST.slice(from,to).map((p,i)=>{
+  if(!HEADS)return card(p);
+  const k=subIn(p,HEADS[0]),b=LIST[from+i-1];
+  return (b&&subIn(b,HEADS[0])===k?'':`<h2 class="gh"><button data-sub="${k}">${t(...HEADS[3][k].split('|'))}</button></h2>`)+card(p);
+}).join('');
 const moreBar=()=>{const n=LIST.length,k=Math.min(S.shown,n);return n>STEP()?`<p>${t(`Showing ${k} of ${n} products`,`已显示 ${k} / ${n} 款`)}</p><progress max="${n}" value="${k}" aria-hidden="true"></progress>${k<n?`<button class="btn o" data-act="more">${t(`Show ${Math.min(STEP(),n-k)} more`,`再看 ${Math.min(STEP(),n-k)} 款`)}</button>`:''}`:''};
 function showMore(){
   const from=S.shown;S.shown=Math.min(from+STEP(),LIST.length);
-  $('.grid').insertAdjacentHTML('beforeend',LIST.slice(from,S.shown).map(card).join(''));
-  $('.more-bar').innerHTML=moreBar();$('.grid').children[from]?.querySelector('a').focus({preventScroll:true});keep();
+  $('.grid').insertAdjacentHTML('beforeend',cards(from,S.shown));
+  $('.more-bar').innerHTML=moreBar();document.querySelectorAll('.grid .card')[from]?.querySelector('a').focus({preventScroll:true});keep();
 }
 function list(title,crumbs,base,dept){
   const inSub=dept&&S.sub>=0?base.filter(p=>inCat(p,dept[0],S.sub)):base;
@@ -94,15 +101,16 @@ function list(title,crumbs,base,dept){
   const bc={};inSub.forEach(p=>{if(p.br&&(!S.country||p.cui===S.country))bc[p.br]=(bc[p.br]||0)+1});const brs=Object.keys(bc).sort((a,b)=>a.localeCompare(b));
   if(S.sort==='low')L=[...L].sort((a,b)=>a.price-b.price);if(S.sort==='high')L=[...L].sort((a,b)=>b.price-a.price);if(S.sort==='az')L=[...L].sort((a,b)=>a.name.localeCompare(b.name));
   L=[...L.filter(p=>!p.oos),...L.filter(p=>p.oos)];
+  HEADS=dept&&S.sub<0&&S.sort==='pop'?dept:null;if(HEADS)L=[...L].sort((a,b)=>subIn(a,dept[0])-subIn(b,dept[0]));
   LIST=L;S.shown=Math.max(S.shown,STEP());
   const cs=CUISINES.filter(([k])=>inSub.some(p=>p.cui===k));
-  return `<div class="w">${crumb(crumbs)}<div class="lh c"><h1>${title}</h1></div>
+  return `<div class="w">${crumb(crumbs)}<div class="lh c"><h1>${title}</h1>${dept?.[6]?`<p>${t(dept[6],dept[7])}</p>`:''}</div>
   ${dept?`<div class="chips"><button class="chip${S.sub<0?' on':''}" data-sub="-1">${t('All','全部')}</button>${dept[3].map((s,i)=>`<button class="chip${S.sub===i?' on':''}" data-sub="${i}">${t(...s.split('|'))}</button>`).join('')}</div>`:''}
   <div class="tools"><span class="n">${L.length} ${t(L.length===1?'product':'products','款商品')}</span>
   ${cs.length>1?`<label><span>${t('Cuisine','菜系')}</span><select id="fc" aria-label="${t('Cuisine','菜系')}"><option value="">${t('All cuisines','所有菜系')}</option>${cs.map(([k,e,z])=>`<option value="${k}"${S.country===k?' selected':''}>${t(e,z)}</option>`).join('')}</select></label>`:''}
   ${brs.length>1||S.brand?`<label><span>${t('Brand','品牌')}</span><select id="fb" aria-label="${t('Brand','品牌')}"><option value="">${t('All brands','所有品牌')}</option>${brs.map(b=>`<option value="${esc(b)}"${S.brand===b?' selected':''}>${esc(b)} (${bc[b]})</option>`).join('')}</select></label>`:''}
   <label><span>${t('Sort by','排序')}</span><select id="so" aria-label="${t('Sort by','排序')}">${[['pop',t('Featured','推荐')],['low',t('Price: low to high','价格由低至高')],['high',t('Price: high to low','价格由高至低')],['az',t('A to Z','名称')]].map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
-  ${L.length?`<div class="grid">${L.slice(0,S.shown).map(card).join('')}</div><div class="more-bar">${moreBar()}</div>`:`<div class="empty"><img src="img/cart.png" alt=""><p>${t('Nothing here yet. Try another word, or browse the departments.','没有找到商品，试试其他关键词或浏览分类。')}</p><a class="btn" href="#depts">${t('Browse departments','浏览分类')}</a></div>`}<div style="height:64px"></div></div>`;
+  ${L.length?`<div class="grid">${cards(0,S.shown)}</div><div class="more-bar">${moreBar()}</div>`:`<div class="empty"><img src="img/cart.png" alt=""><p>${t('Nothing here yet. Try another word, or browse the departments.','没有找到商品，试试其他关键词或浏览分类。')}</p><a class="btn" href="#depts">${t('Browse departments','浏览分类')}</a></div>`}<div style="height:64px"></div></div>`;
 }
 function dishPage(d){
   return `<div class="w">${crumb([[t('Shop by dish','按料理选购'),'#dishes'],[t(d[1],d[2])]])}<div class="dh" style="--c:${d[3]}"><span class="art">${DISH_ART[d[0]]}</span><div><h1>${t(d[1],d[2])}</h1><p>${t('Pick what you need, ingredient by ingredient.','按材料分类，方便你逐样选购。')}</p></div></div>
@@ -242,7 +250,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;const d=b.dataset;
   if(d.q){const n=(cart[d.q]||0)+ +d.d;if(n>0)cart[d.q]=Math.min(n,99);else delete cart[d.q];LS.set('im2_cart',cart);if(!patch(d.q))render();if(!document.activeElement||document.activeElement===document.body)$(`[data-q="${d.q}"][data-d="1"]`)?.focus({preventScroll:true})}
   else if(d.jump)document.getElementById(d.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  else if(d.sub){S.sub=+d.sub;S.shown=0;render()}
+  else if(d.sub){S.sub=+d.sub;S.shown=0;render();if(b.closest('.gh'))scrollTo(0,0)}
   else if(d.act==='more')showMore()
   else if(d.mode){S.mode=d.mode;S.err=[];render()}
   else if(d.day){S.day=+d.day;render()}
