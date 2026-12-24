@@ -68,7 +68,7 @@ function home(){
   const rail=L=>`<div class="rail">${L.map(card).join('')}</div>`;
   const more=(h,l)=>`<div class="more"><a class="btn o" href="${h}">${l}</a></div>`;
   return `<section class="hero"><div class="w"><div class="ht"><h1>${t('Cook the Asian dishes you love','在家做你爱的亚洲料理')}</h1><p>${t('Order online, collect in the West End.','网上下单，格大店取货。')}</p><a class="btn" href="#dishes">${t('Choose a dish','选一道料理')}</a></div>
-  <div class="hp" aria-hidden="true">${['teriyaki-wok','kimlan','miso-white','miso-red'].map((i,n)=>cut(i,'','h'+n)).join('')}</div></div></section>`
+  <div class="hp" aria-hidden="true">${['teriyaki-wok','kimlan-soy-sauce','miso-white','miso-red'].map((i,n)=>cut(i,'','h'+n)).join('')}</div></div></section>`
   +sec(t('What are you cooking?','今天想煮什么？'),dishTiles(),'dishes')
   +sec(t('Shop by department','按分类选购'),`<div class="depts">${DEPTS.map(d=>`<a href="#d-${d[0]}"><span class="dc" style="--c:${d[5]}"><span class="dz" lang="zh-Hans">${d[4]}</span></span>${t(d[1],d[2])}</a>`).join('')}</div>`,'depts')
   +sec(t('Start with the sauce','从酱料开始'),`${rail(PRODUCTS.filter(p=>!p.noimg).slice(0,4))}${more('#d-sauces',t('Shop sauces','查看酱料'))}`)
