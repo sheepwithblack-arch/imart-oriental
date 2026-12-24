@@ -52,6 +52,10 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
 .hbtn.on{background:#fff;color:var(--red)}
 .hbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
 
+.lang-switch{display:flex;align-items:center;margin-left:8px;border:1px solid rgba(255,255,255,.55);border-radius:7px;overflow:hidden}
+.lang-btn{background:none;border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);padding:8px 12px}
+.lang-btn:hover{background:rgba(255,255,255,.18)}.lang-btn.active{background:#fff;color:var(--red)}
+
 /* ─── HERO ─── */
 .hero{background:linear-gradient(130deg,#fff6f6 0%,#fff 55%);padding:36px 18px;border-bottom:1px solid var(--border)}
 .hero-i{max-width:1300px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
@@ -100,6 +104,12 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
 .si-row svg{width:15px;height:15px;stroke:var(--red);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px}
 .si-row strong{color:var(--text)}
 .si-status{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green);background:var(--green-l);padding:3px 9px;border-radius:99px;margin-top:2px}
+.si-status[hidden],.si-holiday[hidden]{display:none}
+.si-status.closed{color:var(--red-m);background:var(--red-l)}
+.si-status.check{color:#8a4b00;background:#FFF3E0}
+.si-holiday{background:var(--bg2);border-radius:10px;padding:10px 13px;margin:2px 0 10px;font-size:13.5px;line-height:1.7}
+.si-holiday b{display:block}
+.si-holiday div{display:flex;justify-content:space-between;gap:12px;max-width:250px}
 
 /* ─── CONTACT ─── */
 .contact-wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:start}
@@ -132,6 +142,12 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
   .hero-stats{display:none}
   .contact-wrap{grid-template-columns:1fr}
 }
+@media(max-width:480px){
+  .logo img{height:54px}
+  .hdr-i{min-height:0;padding-block:12px}
+  .hbtn{padding:8px 9px;font-size:14px}
+  .lang-switch{margin-left:0}.lang-btn{padding:8px 9px;font-size:13px}
+}
 
 /* ─── FOOTER ─── */
 .footer{background:#1a1a1a;color:#777;padding:28px 18px;margin-top:20px}
@@ -142,9 +158,6 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
 .footer-i a{display:block;font-size:13.5px;color:#666;margin-bottom:6px;cursor:pointer;text-decoration:none}
 .footer-i a:hover{color:#aaa}
 .footer-bot{max-width:1300px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding-top:18px;font-size:11px;flex-wrap:wrap;gap:8px}
-.lang-switch{display:flex;gap:10px}
-.lang-btn{background:none;border:none;color:#666;font-size:11px;cursor:pointer;font-family:var(--font);padding:0}
-.lang-btn:hover{color:#aaa}.lang-btn.active{color:#fff;font-weight:700}
 
 /* ─── LANG OVERRIDES ─── */
 .zh .en-text{display:none}
@@ -175,6 +188,10 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
         <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
         <span class="en-text">Contact Us</span><span class="zh-text">联络我们</span>
       </button>
+      <div class="lang-switch" role="group" aria-label="Language / 语言">
+        <button class="lang-btn active" id="btn-en" lang="en" onclick="setLang('en')">English</button>
+        <button class="lang-btn" id="btn-zh" lang="zh-Hans" onclick="setLang('zh')">中文</button>
+      </div>
     </div>
   </div>
 </header>
@@ -185,16 +202,16 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
     <div class="hero-i">
       <div>
         <div class="hero-badge">
-          <span class="en-text">🛍 GLASGOW BEST ASIAN GROCERY STORE</span>
-          <span class="zh-text">🛍 格拉斯哥最棒的亚洲超市</span>
+          <span class="en-text">🛍 Asian groceries in Glasgow</span>
+          <span class="zh-text">🛍 格拉斯哥亚洲超市</span>
         </div>
         <h1>
           <span class="en-text">Your Taste of <em>Asia</em>,<br>Right Here in Glasgow</span>
           <span class="zh-text">iMart 爱佳便利，<br>全力满足你的<em>亚洲味蕾</em></span>
         </h1>
         <p>
-          <span class="en-text">From steaming Japanese ramen and fiery Korean kimchi, to aromatic South East Asian sauces and plump Chinese dumplings — iMart Oriental brings over 6,000 authentic Asian products straight to Glasgow. Whether you are craving comforting tastes of home or exploring bold new recipes, find everything you need right on your doorstep. Shop online today or visit us in-store!</span>
-          <span class="zh-text">从传统中式调料、日本拉面、韩国零食，到东南亚酱料与冷涷商品 — iMart Oriental 爱佳便利为格拉斯哥带来超过 6,000 款正宗亚洲商品，就为了满足您的亚洲味蕾！</span>
+          <span class="en-text">From steaming Japanese ramen and fiery Korean kimchi, to aromatic South East Asian sauces and plump Chinese dumplings — iMart Oriental brings over 5,000 authentic Asian products straight to Glasgow. Whether you are craving comforting tastes of home or exploring bold new recipes, find everything you need right on your doorstep. Shop online today or visit us in-store!</span>
+          <span class="zh-text">从传统中式调料、日本拉面、韩国零食，到东南亚酱料与冷冻商品 — iMart Oriental 爱佳便利为格拉斯哥带来超过 5,000 款正宗亚洲商品，就为了满足您的亚洲味蕾！</span>
         </p>
         <div class="hero-btns">
           <button class="btn-p" onclick="showScreen('stores')">
@@ -206,7 +223,7 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
         </div>
       </div>
       <div class="hero-stats">
-        <div class="sbox"><div class="n">6,000+</div><div class="l"><span class="en-text">Products</span><span class="zh-text">商品</span></div></div>
+        <div class="sbox"><div class="n">5,000+</div><div class="l"><span class="en-text">Products</span><span class="zh-text">商品</span></div></div>
         <div class="sbox"><div class="n">3</div><div class="l"><span class="en-text">Glasgow Stores</span><span class="zh-text">格拉斯哥分店</span></div></div>
         <div class="sbox"><div class="n">✓</div><div class="l"><span class="en-text">Click &amp; Collect</span><span class="zh-text">到店自取</span></div></div>
       </div>
@@ -216,12 +233,12 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
   <div class="section-head">
     <div class="eyebrow"><span class="en-text">Why iMart</span><span class="zh-text">为何选择 iMart Oriental 爱佳便利</span></div>
     <h2><span class="en-text">Why Shop With Us</span><span class="zh-text">选购理由</span></h2>
-    <p><span class="en-text">Everything you love about authentic Asian grocery shopping, made simple.</span><span class="zh-text">正宗亞洲食材購物體驗，簡單方便。</span></p>
+    <p><span class="en-text">Everything you love about authentic Asian grocery shopping, made simple.</span><span class="zh-text">正宗亚洲食材购物体验，简单方便。</span></p>
   </div>
   <div class="highlight-grid">
     <div class="highlight-card">
       <div class="ico">🛒</div>
-      <h3><span class="en-text">6,000+ Authentic Products</span><span class="zh-text">6,000+ 正宗商品</span></h3>
+      <h3><span class="en-text">5,000+ Authentic Products</span><span class="zh-text">5,000+ 正宗商品</span></h3>
       <p><span class="en-text">From Japan, Korea, Thailand, China and beyond — a huge range of groceries, snacks, sauces and fresh essentials.</span><span class="zh-text">来自中日韩、东南亚等地 — 各式食材、零食、酱料一应俱全。</span></p>
     </div>
     <div class="highlight-card">
@@ -259,9 +276,10 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
         </div>
         <div class="si-row">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span><strong><span class="en-text">Mon–Sun</span><span class="zh-text">周一至周日</span>:</strong> 10:00 – 20:00<br><strong><span class="en-text"></span><span class="zh-text"></span></strong></span>
+          <span><strong><span class="en-text">Mon–Sun</span><span class="zh-text">周一至周日</span>:</strong> 10:00 – 20:00</span>
         </div>
-        <span class="si-status">● <span class="en-text">Open until 8:00 PM</span><span class="zh-text">营业至晚上 8 时</span></span>
+        <div class="si-holiday" data-holiday="city" hidden></div>
+        <span class="si-status" data-status="city" hidden></span>
       </div>
     </div>
 
@@ -277,9 +295,10 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
         </div>
         <div class="si-row">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span><strong><span class="en-text">Mon–Sun</span><span class="zh-text">周一至周日</span>:</strong> 10:00 – 20:00<br><strong><span class="en-text"></span><span class="zh-text"></span></strong></span>
+          <span><strong><span class="en-text">Mon–Sun</span><span class="zh-text">周一至周日</span>:</strong> 10:00 – 20:00</span>
         </div>
-        <span class="si-status">● <span class="en-text">Open until 8:00 PM</span><span class="zh-text">营业至晚上 8 时</span></span>
+        <div class="si-holiday" data-holiday="westend" hidden></div>
+        <span class="si-status" data-status="westend" hidden></span>
       </div>
     </div>
 
@@ -295,9 +314,10 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
         </div>
         <div class="si-row">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span><strong><span class="en-text">Mon–Sat</span><span class="zh-text">周一至周日</span>:</strong> 10:00 – 21:00<br><strong><span class="en-text"></span><span class="zh-text"></span></strong></span>
+          <span><strong><span class="en-text">Mon–Sun</span><span class="zh-text">周一至周日</span>:</strong> 10:00 – 21:00</span>
         </div>
-        <span class="si-status">● <span class="en-text">Open until 9:00 PM</span><span class="zh-text">营业至晚上 9 时</span></span>
+        <div class="si-holiday" data-holiday="finnieston" hidden></div>
+        <span class="si-status" data-status="finnieston" hidden></span>
       </div>
     </div>
 
@@ -402,22 +422,69 @@ function submitInquiry(e) {
   })
   .then(response => {
     if (response.ok) {
-      alert('✓ Thank you! Your message has been sent successfully.\n✓ 感谢您的查询！讯息已成功送出，我们会尽快回覆您。');
+      alert('✓ Thank you! Your message has been sent successfully.\n✓ 感谢您的查询！讯息已成功送出，我们会尽快回复您。');
       form.reset(); // 清空表單
     } else {
       alert('❌ Something went wrong. Please try again later.\n传送失败，请稍后再试。');
     }
   })
   .catch(error => {
-    alert('❌ Connection error. Please check your internet.\n网路连线错误，请检查网路状态。');
+    alert('❌ Connection error. Please check your internet.\n网络连接错误，请检查网络状态。');
   });
 
   return false;
 }
 
+// ─── OPENING HOURS ───
+// Normal hours are [open, close] in Glasgow time. Holiday hours go in "holiday" as 'YYYY-MM-DD':[open, close],
+// or 'closed' for a full day off. The page shows them two weeks ahead and removes each date once it has passed.
+const STORE_HOURS = {
+  city:       { normal: [10, 20], holiday: {} },
+  westend:    { normal: [10, 20], holiday: {
+    '2026-12-24': [10, 18], '2026-12-25': [11, 17], '2026-12-26': [12, 18],
+    '2026-12-31': [10, 18], '2027-01-01': [12, 18] } },
+  finnieston: { normal: [10, 21], holiday: {} }
+};
+// On these dates a store with no confirmed holiday hours asks customers to check instead of showing "open".
+const HOLIDAYS = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31', '2027-01-01'];
+
+const both = (en, zh) => `<span class="en-text">${en}</span><span class="zh-text">${zh}</span>`;
+const clock = h => `${Math.floor(h)}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
+
+function updateOpeningHours(now = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, x.value]));
+  const today = `${p.year}-${p.month}-${p.day}`, time = +p.hour + p.minute / 60;
+  const addDays = n => new Date(Date.parse(today + 'T12:00Z') + n * 864e5).toISOString().slice(0, 10);
+  for (const [id, store] of Object.entries(STORE_HOURS)) {
+    const hoursOn = d => store.holiday[d] || (HOLIDAYS.includes(d) ? null : store.normal);
+    const status = document.querySelector(`[data-status="${id}"]`), h = hoursOn(today);
+    let cls = 'closed', text;
+    if (!h) { cls = 'check'; text = both('Holiday hours may differ today', '今天节日营业时间或有不同'); }
+    else if (h !== 'closed' && time < h[0]) text = both(`Closed now, opens at ${clock(h[0])}`, `现已休息，今天 ${clock(h[0])} 开门`);
+    else if (h !== 'closed' && time < h[1]) { cls = ''; text = both(`Open until ${clock(h[1])}`, `营业至 ${clock(h[1])}`); }
+    else {
+      const next = hoursOn(addDays(1));
+      text = Array.isArray(next) ? both(`Closed now, opens tomorrow at ${clock(next[0])}`, `现已休息，明天 ${clock(next[0])} 开门`) : both('Closed now', '现已休息');
+    }
+    status.className = 'si-status ' + cls; status.innerHTML = '● ' + text; status.hidden = false;
+
+    const box = document.querySelector(`[data-holiday="${id}"]`), last = addDays(14);
+    const days = Object.keys(store.holiday).filter(d => d >= today && d <= last).sort();
+    const label = (d, loc) => new Date(d + 'T12:00Z').toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    box.innerHTML = '<b>' + both('Holiday hours', '节日营业时间') + '</b>' + days.map(d => {
+      const x = store.holiday[d];
+      return `<div><span>${both(label(d, 'en-GB'), label(d, 'zh-CN'))}</span><span>${x === 'closed' ? both('Closed', '休息') : clock(x[0]) + ' – ' + clock(x[1])}</span></div>`;
+    }).join('');
+    box.hidden = !days.length;
+  }
+}
+updateOpeningHours();
+setInterval(() => updateOpeningHours(), 60000);
+
 // ─── LANGUAGE SWITCHER ───
 function setLang(lang) {
   document.body.classList.toggle('zh', lang==='zh');
+  document.documentElement.lang = lang==='zh' ? 'zh-Hans' : 'en';
   document.getElementById('btn-en').classList.toggle('active', lang==='en');
   document.getElementById('btn-zh').classList.toggle('active', lang==='zh');
   localStorage.setItem('imart_lang', lang);
@@ -432,7 +499,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   <div class="footer-i">
     <div>
       <div class="b">iMart Oriental</div>
-      <div class="t"><span class="en-text">Authentic Asian groceries in Glasgow</span><span class="zh-text">格拉斯哥最棒的亚洲超市</span></div>
+      <div class="t"><span class="en-text">Authentic Asian groceries in Glasgow</span><span class="zh-text">格拉斯哥亚洲超市</span></div>
     </div>
     <div>
       <h4><span class="en-text">Site</span><span class="zh-text">网站</span></h4>
@@ -453,11 +520,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   </div>
   <div class="footer-bot">
     <span>© 2026 iMart Oriental · Glasgow, Scotland</span>
-    <div class="lang-switch">
-      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">English</button>
-      <span style="color:#333">|</span>
-      <button class="lang-btn" id="btn-zh" onclick="setLang('zh')">中文</button>
-    </div>
   </div>
 </footer>
 
