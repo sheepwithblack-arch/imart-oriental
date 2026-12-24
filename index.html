@@ -210,7 +210,7 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
           <span class="zh-text">iMart 爱佳便利，<br>全力满足你的<em>亚洲味蕾</em></span>
         </h1>
         <p>
-          <span class="en-text">From steaming Japanese ramen and fiery Korean kimchi, to aromatic South East Asian sauces and plump Chinese dumplings — iMart Oriental brings over 5,000 authentic Asian products straight to Glasgow. Whether you are craving comforting tastes of home or exploring bold new recipes, find everything you need right on your doorstep. Shop online today or visit us in-store!</span>
+          <span class="en-text">From steaming Japanese ramen and fiery Korean kimchi, to aromatic South East Asian sauces and plump Chinese dumplings — iMart Oriental brings over 5,000 authentic Asian products straight to Glasgow. Whether you are craving comforting tastes of home or exploring bold new recipes, find everything you need right on your doorstep. Visit us in-store today!</span>
           <span class="zh-text">从传统中式调料、日本拉面、韩国零食，到东南亚酱料与冷冻商品 — iMart Oriental 爱佳便利为格拉斯哥带来超过 5,000 款正宗亚洲商品，就为了满足您的亚洲味蕾！</span>
         </p>
         <div class="hero-btns">
@@ -225,7 +225,6 @@ body{font-family:var(--font);background:#f0f0f0;color:var(--text); font-size: 16
       <div class="hero-stats">
         <div class="sbox"><div class="n">5,000+</div><div class="l"><span class="en-text">Products</span><span class="zh-text">商品</span></div></div>
         <div class="sbox"><div class="n">3</div><div class="l"><span class="en-text">Glasgow Stores</span><span class="zh-text">格拉斯哥分店</span></div></div>
-        <div class="sbox"><div class="n">✓</div><div class="l"><span class="en-text">Click &amp; Collect</span><span class="zh-text">到店自取</span></div></div>
       </div>
     </div>
   </div>
@@ -439,11 +438,15 @@ function submitInquiry(e) {
 // Normal hours are [open, close] in Glasgow time. Holiday hours go in "holiday" as 'YYYY-MM-DD':[open, close],
 // or 'closed' for a full day off. The page shows them two weeks ahead and removes each date once it has passed.
 const STORE_HOURS = {
-  city:       { normal: [10, 20], holiday: {} },
+  city:       { normal: [10, 20], holiday: {
+    '2026-12-24': [10, 18], '2026-12-25': [11, 17], '2026-12-26': [12, 18],
+    '2026-12-31': [10, 18], '2027-01-01': [12, 18] } },
   westend:    { normal: [10, 20], holiday: {
     '2026-12-24': [10, 18], '2026-12-25': [11, 17], '2026-12-26': [12, 18],
     '2026-12-31': [10, 18], '2027-01-01': [12, 18] } },
-  finnieston: { normal: [10, 21], holiday: {} }
+  finnieston: { normal: [10, 21], holiday: {
+    '2026-12-24': [10, 19], '2026-12-25': [11, 17], '2026-12-26': [12, 18],
+    '2026-12-31': [10, 19], '2027-01-01': [12, 18] } }
 };
 // On these dates a store with no confirmed holiday hours asks customers to check instead of showing "open".
 const HOLIDAYS = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31', '2027-01-01'];
