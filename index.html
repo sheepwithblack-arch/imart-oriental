@@ -435,11 +435,15 @@ function submitInquiry(e) {
 // Normal hours are [open, close] in Glasgow time. Holiday hours go in "holiday" as 'YYYY-MM-DD':[open, close],
 // or 'closed' for a full day off. The page shows them two weeks ahead and removes each date once it has passed.
 const STORE_HOURS = {
-  city:       { normal: [10, 20], holiday: {} },
+  city:       { normal: [10, 20], holiday: {
+    '2026-12-24': [10, 18], '2026-12-25': [11, 17], '2026-12-26': [12, 18],
+    '2026-12-31': [10, 18], '2027-01-01': [12, 18] } },
   westend:    { normal: [10, 20], holiday: {
     '2026-12-24': [10, 18], '2026-12-25': [11, 17], '2026-12-26': [12, 18],
     '2026-12-31': [10, 18], '2027-01-01': [12, 18] } },
-  finnieston: { normal: [10, 21], holiday: {} }
+  finnieston: { normal: [10, 21], holiday: {
+    '2026-12-24': [10, 19], '2026-12-25': [11, 17], '2026-12-26': [12, 18],
+    '2026-12-31': [10, 19], '2027-01-01': [12, 18] } }
 };
 // On these dates a store with no confirmed holiday hours asks customers to check instead of showing "open".
 const HOLIDAYS = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31', '2027-01-01'];
