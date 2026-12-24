@@ -139,3 +139,4 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-width:900px){.chips{flex-wrap:wrap;justify-content:center}}
+@media(min-width:900px){.depts{grid-template-columns:repeat(7,1fr)}}
