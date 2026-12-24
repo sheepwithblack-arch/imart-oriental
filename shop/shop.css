@@ -138,3 +138,4 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
  .line{grid-template-columns:72px minmax(0,1fr) 60px;gap:8px 14px}.line .stp{grid-column:2;grid-row:2}.line b{grid-column:3;grid-row:2}.line .d{grid-column:2/4}.line .im{grid-row:1/3}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:900px){.chips{flex-wrap:wrap;justify-content:center}}
