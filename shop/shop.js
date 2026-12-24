@@ -10,7 +10,7 @@ const SPECIAL={'2026-12-24':[10,18],'2026-12-25':[11,17],'2026-12-26':[12,18],'2
 
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg={...DEFAULTS,...LS.get('im2_cfg',{})}, cart=LS.get('im2_cart',{}), orders=LS.get('im2_orders',[]);
-const S={zh:LS.get('im2_zh',false),mode:'collect',sub:-1,country:'',brand:'',sort:'pop',q:'',day:0,slot:'',form:{},err:[],tab:'new',last:null};
+const S={zh:LS.get('im2_zh',false),mode:'collect',sub:-1,country:'',brand:'',shown:0,sort:'pop',q:'',day:0,slot:'',form:{},err:[],tab:'new',last:null};
 const byId=Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
 for(const id in cart)if(!byId[id])delete cart[id];
 const $=s=>document.querySelector(s), t=(e,z)=>S.zh?z:e, gbp=n=>'£'+n.toFixed(2);
@@ -78,6 +78,15 @@ function home(){
 }
 // A product can sit in a second category as well (also = department id + sub number)
 const inCat=(p,d,s)=>(p.dept===d&&(s==null||p.sub===s))||(p.also&&(s==null?p.also.slice(0,-1)===d:p.also===d+s));
+// Long lists open in steps, so older phones never have to hold a whole department at once
+const STEP=()=>matchMedia('(min-width:900px)').matches?48:24;
+let LIST=[];
+const moreBar=()=>{const n=LIST.length,k=Math.min(S.shown,n);return n>STEP()?`<p>${t(`Showing ${k} of ${n} products`,`已显示 ${k} / ${n} 款`)}</p><progress max="${n}" value="${k}" aria-hidden="true"></progress>${k<n?`<button class="btn o" data-act="more">${t(`Show ${Math.min(STEP(),n-k)} more`,`再看 ${Math.min(STEP(),n-k)} 款`)}</button>`:''}`:''};
+function showMore(){
+  const from=S.shown;S.shown=Math.min(from+STEP(),LIST.length);
+  $('.grid').insertAdjacentHTML('beforeend',LIST.slice(from,S.shown).map(card).join(''));
+  $('.more-bar').innerHTML=moreBar();$('.grid').children[from]?.querySelector('a').focus({preventScroll:true});keep();
+}
 function list(title,crumbs,base,dept){
   const inSub=dept&&S.sub>=0?base.filter(p=>inCat(p,dept[0],S.sub)):base;
   if(S.brand&&!inSub.some(p=>p.br===S.brand))S.brand='';if(S.country&&!inSub.some(p=>p.cui===S.country))S.country='';
@@ -85,6 +94,7 @@ function list(title,crumbs,base,dept){
   const bc={};inSub.forEach(p=>{if(p.br&&(!S.country||p.cui===S.country))bc[p.br]=(bc[p.br]||0)+1});const brs=Object.keys(bc).sort((a,b)=>a.localeCompare(b));
   if(S.sort==='low')L=[...L].sort((a,b)=>a.price-b.price);if(S.sort==='high')L=[...L].sort((a,b)=>b.price-a.price);if(S.sort==='az')L=[...L].sort((a,b)=>a.name.localeCompare(b.name));
   L=[...L.filter(p=>!p.oos),...L.filter(p=>p.oos)];
+  LIST=L;S.shown=Math.max(S.shown,STEP());
   const cs=CUISINES.filter(([k])=>inSub.some(p=>p.cui===k));
   return `<div class="w">${crumb(crumbs)}<div class="lh c"><h1>${title}</h1></div>
   ${dept?`<div class="chips"><button class="chip${S.sub<0?' on':''}" data-sub="-1">${t('All','全部')}</button>${dept[3].map((s,i)=>`<button class="chip${S.sub===i?' on':''}" data-sub="${i}">${t(...s.split('|'))}</button>`).join('')}</div>`:''}
@@ -92,7 +102,7 @@ function list(title,crumbs,base,dept){
   ${cs.length>1?`<label><span>${t('Cuisine','菜系')}</span><select id="fc" aria-label="${t('Cuisine','菜系')}"><option value="">${t('All cuisines','所有菜系')}</option>${cs.map(([k,e,z])=>`<option value="${k}"${S.country===k?' selected':''}>${t(e,z)}</option>`).join('')}</select></label>`:''}
   ${brs.length>1||S.brand?`<label><span>${t('Brand','品牌')}</span><select id="fb" aria-label="${t('Brand','品牌')}"><option value="">${t('All brands','所有品牌')}</option>${brs.map(b=>`<option value="${esc(b)}"${S.brand===b?' selected':''}>${esc(b)} (${bc[b]})</option>`).join('')}</select></label>`:''}
   <label><span>${t('Sort by','排序')}</span><select id="so" aria-label="${t('Sort by','排序')}">${[['pop',t('Featured','推荐')],['low',t('Price: low to high','价格由低至高')],['high',t('Price: high to low','价格由高至低')],['az',t('A to Z','名称')]].map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
-  ${L.length?`<div class="grid">${L.map(card).join('')}</div>`:`<div class="empty"><img src="img/cart.png" alt=""><p>${t('Nothing here yet. Try another word, or browse the departments.','没有找到商品，试试其他关键词或浏览分类。')}</p><a class="btn" href="#depts">${t('Browse departments','浏览分类')}</a></div>`}<div style="height:64px"></div></div>`;
+  ${L.length?`<div class="grid">${L.slice(0,S.shown).map(card).join('')}</div><div class="more-bar">${moreBar()}</div>`:`<div class="empty"><img src="img/cart.png" alt=""><p>${t('Nothing here yet. Try another word, or browse the departments.','没有找到商品，试试其他关键词或浏览分类。')}</p><a class="btn" href="#depts">${t('Browse departments','浏览分类')}</a></div>`}<div style="height:64px"></div></div>`;
 }
 function dishPage(d){
   return `<div class="w">${crumb([[t('Shop by dish','按料理选购'),'#dishes'],[t(d[1],d[2])]])}<div class="dh" style="--c:${d[3]}"><span class="art">${DISH_ART[d[0]]}</span><div><h1>${t(d[1],d[2])}</h1><p>${t('Pick what you need, ingredient by ingredient.','按材料分类，方便你逐样选购。')}</p></div></div>
@@ -201,11 +211,28 @@ function render(){
   document.querySelectorAll('.nav a').forEach(e=>e.classList.toggle('on',e.hash==='#'+cur.replace(/-\d$/,'')));
   if(key){const e=$(key);e?.focus({preventScroll:true})}
 }
+// Adding to the basket changes only that product's button and the basket total, not the whole page
+function patch(id){
+  if(/^(basket|checkout|payment|done|staff)$/.test(cur))return false;
+  const T=totals(),a=document.activeElement,on=a?.dataset?.q===id?a.dataset.d:'';
+  document.querySelectorAll(`[data-q="${id}"]`).forEach(e=>{const w=e.closest('.stp')||e;if(w.isConnected)w.outerHTML=qty(byId[id])});
+  $('#bk').textContent=gbp(T.sub);$('.bk').setAttribute('aria-label',`${t('Basket','购物篮')}, ${T.n}`);
+  if(on)$(`[data-q="${id}"][data-d="${on}"]`)?.focus({preventScroll:true});
+  return true;
+}
+// Remember filters, number of products shown and position, so Back returns to the same place
+const VIEW=['sub','country','brand','sort','shown','q'];let kt;
+function keep(){clearTimeout(kt);try{history.replaceState({v:{...Object.fromEntries(VIEW.map(k=>[k,S[k]])),y:scrollY}},'')}catch(e){}}
+try{history.scrollRestoration='manual'}catch(e){}
+addEventListener('scroll',()=>{clearTimeout(kt);kt=setTimeout(keep,150)},{passive:true});
+document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))keep()},true);
 function route(){
+  clearTimeout(kt);const back=history.state?.v;
   const h=hash();
   if(h==='depts'||h==='dishes'){if(cur!=='home'){cur='home';render()}document.getElementById(h).scrollIntoView({block:'start'});history.replaceState(null,'','#home');return}
-  if(h!==cur){S.sub=+(h.match(/^d-[a-z]+-(\d)/)||[])[1]||(/-0$/.test(h)?0:-1);S.country='';S.brand='';S.sort='pop';S.err=[];if(h!=='search')S.q=''}
-  cur=h;render();window.scrollTo(0,0);
+  if(h!==cur){S.sub=+(h.match(/^d-[a-z]+-(\d)/)||[])[1]||(/-0$/.test(h)?0:-1);S.country='';S.brand='';S.shown=0;S.sort='pop';S.err=[];if(h!=='search')S.q=''}
+  if(back)VIEW.forEach(k=>S[k]=back[k]??S[k]);
+  cur=h;render();window.scrollTo(0,back?back.y:0);
   document.querySelectorAll('.rail,.chips').forEach(e=>{const o=e.querySelector('.on');e.scrollLeft=o?o.offsetLeft-e.offsetLeft-16:0});
 }
 function setCfg(k,v){cfg[k]=v;LS.set('im2_cfg',cfg)}
@@ -213,9 +240,10 @@ function saveOrders(){LS.set('im2_orders',orders);render()}
 document.addEventListener('click',e=>{
   if(e.target.closest('#sheet')&&(e.target.id==='sheet'||e.target.closest('a,button')))$('#sheet').classList.remove('on');
   const b=e.target.closest('button,[data-act]');if(!b)return;const d=b.dataset;
-  if(d.q){const n=(cart[d.q]||0)+ +d.d;if(n>0)cart[d.q]=Math.min(n,99);else delete cart[d.q];LS.set('im2_cart',cart);render();if(!document.activeElement||document.activeElement===document.body)$(`[data-q="${d.q}"][data-d="1"]`)?.focus({preventScroll:true})}
+  if(d.q){const n=(cart[d.q]||0)+ +d.d;if(n>0)cart[d.q]=Math.min(n,99);else delete cart[d.q];LS.set('im2_cart',cart);if(!patch(d.q))render();if(!document.activeElement||document.activeElement===document.body)$(`[data-q="${d.q}"][data-d="1"]`)?.focus({preventScroll:true})}
   else if(d.jump)document.getElementById(d.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  else if(d.sub){S.sub=+d.sub;render()}
+  else if(d.sub){S.sub=+d.sub;S.shown=0;render()}
+  else if(d.act==='more')showMore()
   else if(d.mode){S.mode=d.mode;S.err=[];render()}
   else if(d.day){S.day=+d.day;render()}
   else if(d.slot){S.slot=d.slot;render()}
@@ -232,10 +260,11 @@ document.addEventListener('click',e=>{
     orders=[S.last,...orders];LS.set('im2_orders',orders);cart={};LS.set('im2_cart',cart);S.tab='new';location.hash='done'}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on')});
-document.addEventListener('submit',e=>{e.preventDefault();S.q=$('#q').value.trim();if(!S.q)return;if(cur==='search')render();else location.hash='search'});
+document.addEventListener('submit',e=>{e.preventDefault();S.q=$('#q').value.trim();if(!S.q)return;if(cur==='search'){S.shown=0;S.sub=-1;S.brand=S.country='';render();scrollTo(0,0)}else location.hash='search'});
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(f){S.form[f]=e.target.value;if(f==='pc')$('#pcm').innerHTML=pcMsg()}});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
-  if(el.id==='fc'){S.country=el.value;render()}else if(el.id==='fb'){S.brand=el.value;render()}else if(el.id==='so'){S.sort=el.value;render()}
+  if(/^(fc|fb|so)$/.test(el.id))setTimeout(keep);
+  if(el.id==='fc'){S.country=el.value;S.shown=0;render()}else if(el.id==='fb'){S.brand=el.value;S.shown=0;render()}else if(el.id==='so'){S.sort=el.value;S.shown=0;render()}
   else if(d.pick){const[n,i]=d.pick.split(':');orders.find(x=>x.no===n).lines[i].picked=el.checked;saveOrders()}
   else if(d.cfg){if(d.cfg==='zones'){const z=[...new Set(el.value.toUpperCase().split(/[\s,，、]+/).filter(x=>/^[A-Z]{1,2}\d[A-Z\d]?$/.test(x)))];if(z.length)setCfg('zones',z)}else{const v=parseFloat(el.value);if(v>=0)setCfg(d.cfg,v)}render();$('#saved').textContent='已儲存，網店已更新。'}
 });

@@ -140,3 +140,4 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-width:900px){.chips{flex-wrap:wrap;justify-content:center}}
 @media(min-width:900px){.depts{grid-template-columns:repeat(7,1fr)}}
+.more-bar{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:34px;color:var(--mut)}.more-bar:empty{display:none}.more-bar p{margin:0}.more-bar progress{width:220px;height:6px;accent-color:var(--red)}
