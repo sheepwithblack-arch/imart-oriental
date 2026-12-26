@@ -36,7 +36,9 @@
 [data-type="7"] :is(b,.btn,.nm,.nav a,.chip,.depts a,.dishes b,.dots b,.hero p,.see,.bk,.lang,.sto){font-weight:500}
 [data-type="8"]{--font:AlegreyaS,ZhKai,system-ui,sans-serif;--head:AlegreyaS,ZhKai,system-ui,sans-serif;--hw:800;--ls:.3}
 [data-type="8"] body,.tall [data-type="8"]{font-size:17.5px;font-feature-settings:"lnum"}
-:is([data-type="4"],[data-type="5"]) .nav a{font-size:14.5px}
+.sh .see{flex:none}
+[data-type="9"]{--font:Rubik,ZhRound,system-ui,sans-serif;--head:Rubik,ZhRound,system-ui,sans-serif;--hw:600;--ls:.3}
+:is([data-type="4"],[data-type="5"],[data-type="9"]) .nav a{font-size:14.5px}
 [data-type="4"] .nav .w{column-gap:24px}
 .tsw{position:fixed;z-index:50;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;display:flex;background:#1a1a1a;color:#fff;border-radius:16px;padding:5px;font:600 15px/1.2 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 .tsw button{flex:none;min-height:50px;min-width:56px;padding:6px 14px;border-radius:12px;white-space:nowrap}.tsw span{display:block;font-weight:400;font-size:13px;opacity:.85}.tsw :is([aria-pressed=true],[aria-expanded=true]){background:#fff;color:#1a1a1a}.tsw :focus-visible{outline-color:#fff;outline-offset:-4px}
