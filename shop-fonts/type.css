@@ -38,8 +38,15 @@
 [data-type="8"] body,.tall [data-type="8"]{font-size:17.5px;font-feature-settings:"lnum"}
 .sh .see{flex:none}
 [data-type="9"]{--font:Rubik,ZhRound,system-ui,sans-serif;--head:Rubik,ZhRound,system-ui,sans-serif;--hw:600;--ls:.3}
-:is([data-type="4"],[data-type="5"],[data-type="9"]) .nav a{font-size:14.5px}
+[data-type="10"]{--font:Inter,ZhSans,system-ui,sans-serif;--head:Rubik,ZhRound,system-ui,sans-serif;--hw:600;--ls:.3}
+[data-type="10"] :is(.btn,.bk,.pr b,.stp,.bub,.add i,.tag b),.tall [data-type="10"] em{font-family:var(--head)}
+:is([data-type="4"],[data-type="5"],[data-type="9"],[data-type="10"]) .nav a{font-size:14.5px}
 [data-type="4"] .nav .w{column-gap:24px}
+[data-type="10"] .nav a{letter-spacing:-.015em}
+[data-type="10"] .nm{font-size:16px;font-weight:500;letter-spacing:-.015em;line-height:1.35;-webkit-line-clamp:3}
+[data-type="10"] .hc .nm{-webkit-line-clamp:4}
+[data-type="10"] .dots b{letter-spacing:-.02em}
+@media(max-width:700px){[data-type="10"] .nm{font-size:15px}[data-type="10"] .dots b{font-size:13px}}
 .tsw{position:fixed;z-index:50;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;display:flex;background:#1a1a1a;color:#fff;border-radius:16px;padding:5px;font:600 15px/1.2 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 .tsw button{flex:none;min-height:50px;min-width:56px;padding:6px 14px;border-radius:12px;white-space:nowrap}.tsw span{display:block;font-weight:400;font-size:13px;opacity:.85}.tsw :is([aria-pressed=true],[aria-expanded=true]){background:#fff;color:#1a1a1a}.tsw :focus-visible{outline-color:#fff;outline-offset:-4px}
 .ft{padding-bottom:84px}
