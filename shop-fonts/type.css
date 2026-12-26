@@ -13,7 +13,37 @@
 [data-type="3"]{--font:SSans,ZhSans,system-ui,sans-serif;--head:SSerif,ZhSerif,serif;--hw:600;--ls:.5}
 [data-type="3"] body{font-size:17px}
 [data-type="1"] .nav a{font-size:15px}
-.tsw{position:fixed;z-index:50;left:50%;bottom:14px;transform:translateX(-50%);display:flex;background:#1a1a1a;color:#fff;border-radius:16px;padding:5px;font:600 15px/1.2 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-.tsw button{min-height:50px;padding:6px 18px;border-radius:12px;white-space:nowrap}.tsw span{display:block;font-weight:400;font-size:13px;opacity:.8}.tsw [aria-pressed=true]{background:#fff;color:#1a1a1a}
+@font-face{font-family:Poppins;src:url(fonts/poppins-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/poppins-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/poppins-600.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/poppins-700.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:AlegreyaS;src:url(fonts/alegreya-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:AlegreyaS;src:url(fonts/alegreya-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:AlegreyaS;src:url(fonts/alegreya-700.woff2);font-weight:600 700;font-display:swap}
+@font-face{font-family:AlegreyaS;src:url(fonts/alegreya-800.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:Hanken;src:url(fonts/hanken-grotesk.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Bricolage;src:url(fonts/bricolage-grotesque.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Rubik;src:url(fonts/rubik.woff2);font-weight:300 900;font-display:swap}
+@font-face{font-family:ZhDouyin;src:url(fonts/zh-douyin.woff2);font-display:swap}
+@font-face{font-family:ZhSmiley;src:url(fonts/zh-smiley.woff2);font-display:swap}
+@font-face{font-family:ZhKai;src:url(fonts/zh-kai.woff2);font-weight:400 599;font-display:swap}
+@font-face{font-family:ZhKai;src:url(fonts/zh-kai-b.woff2);font-weight:600 900;font-display:swap}
+[data-type="0"]{--font:'Outfit','PingFang SC','Microsoft YaHei',ZhSans,system-ui,sans-serif;--head:'Outfit','iMart Round',ZhSans,system-ui,sans-serif;--hw:800;--ls:1}
+[data-type="4"]{--font:Poppins,ZhSans,system-ui,sans-serif;--head:Poppins,ZhSans,system-ui,sans-serif;--hw:600;--ls:1}
+[data-type="5"]{--font:Rubik,ZhSans,system-ui,sans-serif;--head:Rubik,ZhDouyin,system-ui,sans-serif;--hw:700;--ls:.4}
+[data-type="6"]{--font:Hanken,ZhSans,system-ui,sans-serif;--head:Bricolage,ZhSmiley,system-ui,sans-serif;--hw:700;--ls:.8}
+[data-type="7"]{--font:Hanken,ZhSans,system-ui,sans-serif;--head:Hanken,ZhSans,system-ui,sans-serif;--hw:500;--ls:.9}
+[data-type="7"] :is(b,.btn,.nm,.nav a,.chip,.depts a,.dishes b,.dots b,.hero p,.see,.bk,.lang,.sto){font-weight:500}
+[data-type="8"]{--font:AlegreyaS,ZhKai,system-ui,sans-serif;--head:AlegreyaS,ZhKai,system-ui,sans-serif;--hw:800;--ls:.3}
+[data-type="8"] body,.tall [data-type="8"]{font-size:17.5px;font-feature-settings:"lnum"}
+:is([data-type="4"],[data-type="5"]) .nav a{font-size:14.5px}
+[data-type="4"] .nav .w{column-gap:24px}
+.tsw{position:fixed;z-index:50;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;display:flex;background:#1a1a1a;color:#fff;border-radius:16px;padding:5px;font:600 15px/1.2 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.tsw button{flex:none;min-height:50px;min-width:56px;padding:6px 14px;border-radius:12px;white-space:nowrap}.tsw span{display:block;font-weight:400;font-size:13px;opacity:.85}.tsw :is([aria-pressed=true],[aria-expanded=true]){background:#fff;color:#1a1a1a}.tsw :focus-visible{outline-color:#fff;outline-offset:-4px}
 .ft{padding-bottom:84px}
-@media(max-width:700px){.tsw{left:10px;right:10px;transform:none}.tsw button{flex:1;padding:6px 2px;font-size:14px}.tsw span{font-size:12px}}
+.tall{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--cream);padding:32px clamp(16px,4vw,56px) 110px}.tall[hidden]{display:none}
+.tall ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1400px;margin:auto}
+.tall button{display:block;width:100%;height:100%;text-align:left;background:#fff;border-radius:24px;padding:22px 26px 24px;font-family:var(--font)}.tall button:hover,.tall [aria-pressed=true]{box-shadow:0 0 0 3px var(--red)}
+.tall small{display:block;font:500 14px/1.4 "PingFang TC","Microsoft JhengHei",ZhSans,sans-serif;color:var(--mut);margin-bottom:16px}
+.tall strong{display:block;font:var(--hw) 37px/1.1 var(--head);letter-spacing:calc(-.02em*var(--ls))}.tall strong+strong{font-size:33px;margin:8px 0 14px;letter-spacing:0}.tall p{font-size:17px;line-height:1.45}.tall em{display:block;font:var(--hw) 25px/1.3 var(--font);margin-top:8px}
+@media(max-width:1000px){.tall ul{grid-template-columns:1fr 1fr}}@media(max-width:700px){.tall ul{grid-template-columns:1fr}}
