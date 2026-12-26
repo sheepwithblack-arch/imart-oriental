@@ -4,7 +4,7 @@ Runs the hidden test shop on Cloudflare: customer orders (pay in store), collect
 
 - `npm run dev` starts it on this computer. Put `SITE_PASSWORD=...` and `SETUP_CODE=...` in `.dev.vars` first.
 - `npm test` starts a fresh copy and runs through every order situation.
-- `npm run deploy` puts it on Cloudflare. In Cloudflare: Workers → Import a repository → root folder `shop-server`, deploy command `npm run deploy`.
+- `npm run deploy` puts it on Cloudflare. This happens by itself on every push: Worker `imart-shop-test`, Settings → Builds, production branch `claude/project-thread-7rsm8v`, root directory `/shop-server`, no build command, deploy command `npm run deploy`, preview builds off.
 
 Secrets, typed into Cloudflare and never saved here:
 
