@@ -81,13 +81,14 @@ function home(){
   <div class="hp" aria-hidden="true">${['light','miso','paste'].map(x=>`<img src="img/hand-${x}.webp" alt="" loading="lazy" width="720" height="1014">`).join('')}</div></div></div></section>`;
 }
 const dishTiles=()=>`<div class="w">${crumb([[t('Shop by dish','按料理选购')]])}<div class="lh c"><h1>${t('What are you cooking?','今天想煮什么？')}</h1><p>${t('Choose a dish to see its ingredients.','选一道料理，查看所需材料。')}</p></div><div class="dishes">${DISHES.map(d=>`<a href="#dish-${d[0]}"><span>${DISH_ART[d[0]]}</span><b>${t(d[1],d[2])}</b></a>`).join('')}</div></div>`;
-// A product can sit in a second category as well (also = department id + sub number)
-const inCat=(p,d,s)=>(p.dept===d&&(s==null||p.sub===s))||(p.also&&(s==null?p.also.slice(0,-1)===d:p.also===d+s));
+// A product can sit in other categories as well (also = "department id + sub number", separated by spaces)
+const places=p=>[[p.dept,p.sub],...(p.also||'').split(' ').filter(Boolean).map(x=>[x.slice(0,-1),+x.slice(-1)])];
+const inCat=(p,d,s)=>places(p).some(([a,b])=>a===d&&(s==null||b===s));
 // Long lists open in steps, so older phones never have to hold a whole department at once
 const STEP=()=>matchMedia('(min-width:900px)').matches?48:24;
 let LIST=[],HEADS=null;
 // In a whole department, products stay together under their sub-department heading
-const subIn=(p,d)=>p.dept===d?p.sub:+p.also.slice(-1);
+const subIn=(p,d)=>places(p).find(([a])=>a===d)[1];
 const cards=(from,to)=>LIST.slice(from,to).map((p,i)=>{
   if(!HEADS)return card(p);
   const k=subIn(p,HEADS[0]),b=LIST[from+i-1];
@@ -109,7 +110,7 @@ function list(title,crumbs,base,dept){
   HEADS=dept&&S.sub<0&&S.sort==='pop'?dept:null;if(HEADS)L=[...L].sort((a,b)=>subIn(a,dept[0])-subIn(b,dept[0]));
   LIST=L;S.shown=Math.max(S.shown,STEP());
   const cs=CUISINES.filter(([k])=>inSub.some(p=>p.cui===k));
-  return `<div class="w">${crumb(crumbs)}<div class="lh c"><h1>${title}</h1>${dept?.[6]?`<p>${t(dept[6],dept[7])}</p>`:''}</div>
+  return `<div class="w">${crumb(crumbs)}<div class="lh c"><h1>${title}</h1></div>
   ${dept?`<div class="chips"><button class="chip${S.sub<0?' on':''}" data-sub="-1">${t('All','全部')}</button>${dept[3].map((s,i)=>`<button class="chip${S.sub===i?' on':''}" data-sub="${i}">${t(...s.split('|'))}</button>`).join('')}</div>`:''}
   <div class="tools"><span class="n">${L.length} ${t(L.length===1?'product':'products','款商品')}</span>
   ${cs.length>1?`<label><span>${t('Cuisine','菜系')}</span><select id="fc" aria-label="${t('Cuisine','菜系')}"><option value="">${t('All cuisines','所有菜系')}</option>${cs.map(([k,e,z])=>`<option value="${k}"${S.country===k?' selected':''}>${t(e,z)}</option>`).join('')}</select></label>`:''}
@@ -128,7 +129,7 @@ function product(p){
   return `<div class="w">${crumb([[t(d[1],d[2]),'#d-'+d[0]],[t(...d[3][p.sub].split('|')),`#d-${d[0]}-${p.sub}`],[esc(nm(p))]])}<div class="pd"><div class="l">${house(400,420)}${pic(p,1)}${bub(p)}</div><div><h1>${esc(nm(p))}</h1><div class="zh" lang="${S.zh?'en':'zh-Hans'}">${esc(other)}</div>${p.size?`<div class="sz" style="margin-top:8px">${p.size}</div>`:''}${price(p,1)}<div class="buy">${qty(p)}</div>
   <div class="info"><b>${t('Free Click & Collect','免费到店自取')}</b>${t('iMart West End, 53 Crow Road, G11 7SH','iMart 格大店，53 Crow Road, G11 7SH')}${cfg.delivery?`<b style="margin-top:10px">${t('Local delivery','本地送货')}</b>${t(`${gbp(cfg.deliveryFee)}, free over ${gbp(cfg.freeOver)}`,`${gbp(cfg.deliveryFee)}，满 ${gbp(cfg.freeOver)} 免运费`)}`:''}</div>
   <details open><summary>${t('Ingredients and allergens','成分与过敏原')}</summary><p>${t('Sample text. Before launch this shows the full ingredients and allergens from the pack label.','示范文字。正式上线前，这里会按包装标签列出全部成分和过敏原。')}</p></details>
-  <details><summary>${t('Storage','储存方法')}</summary><p>${p.dept==='frozen'?t('Keep frozen. Do not refreeze once defrosted.','请冷冻保存，解冻后不要再次冷冻。'):['chilled','veg'].includes(p.dept)?t('Keep refrigerated. Check the pack for use-by date.','请冷藏保存，保质期请看包装。'):t('Store in a cool, dry place. Check the pack once opened.','请存放于阴凉干燥处，开封后请参考包装说明。')}</p></details>
+  <details><summary>${t('Storage','储存方法')}</summary><p>${p.dept==='frozen'?t('Keep frozen. Do not refreeze once defrosted.','请冷冻保存，解冻后不要再次冷冻。'):p.dept==='fresh'?t('Keep refrigerated. Check the pack for use-by date.','请冷藏保存，保质期请看包装。'):t('Store in a cool, dry place. Check the pack once opened.','请存放于阴凉干燥处，开封后请参考包装说明。')}</p></details>
   ${use.length?`<div class="use"><b>${t('Use it for','适合用来做')}</b>${use.map(x=>`<a class="chip" href="#dish-${x[0]}">${t(x[1],x[2])}</a>`).join('')}</div>`:''}</div></div></div>`
   +sec(t('You might also like','你可能也喜欢'),`<div class="rail">${rel.map(card).join('')}</div>`);
 }
