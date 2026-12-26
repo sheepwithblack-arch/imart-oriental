@@ -1,0 +1,19 @@
+/* Typeface comparison: the shop's layout, colours and words stay the same; only these values change. */
+@font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito.woff2);font-weight:200 1000;font-display:swap}
+@font-face{font-family:SSerif;src:url(fonts/serif.woff2);font-weight:200 900;font-display:swap}
+@font-face{font-family:SSans;src:url(fonts/sans.woff2);font-weight:200 900;font-display:swap}
+@font-face{font-family:ZhSans;src:url(fonts/zh-sans.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:ZhSerif;src:url(fonts/zh-serif.woff2);font-weight:200 900;font-display:swap}
+@font-face{font-family:ZhRound;src:url(fonts/zh-round-m.woff2);font-weight:400 599;font-display:swap}
+@font-face{font-family:ZhRound;src:url(fonts/zh-round-b.woff2);font-weight:600 900;font-display:swap}
+:root{--hw:800;--ls:1}
+[data-type="1"]{--font:Inter,ZhSans,system-ui,sans-serif;--head:Inter,ZhSans,system-ui,sans-serif;--hw:700;--ls:.8}
+[data-type="2"]{--font:Nunito,ZhRound,system-ui,sans-serif;--head:Nunito,ZhRound,system-ui,sans-serif;--hw:800;--ls:.3}
+[data-type="3"]{--font:SSans,ZhSans,system-ui,sans-serif;--head:SSerif,ZhSerif,serif;--hw:600;--ls:.5}
+[data-type="3"] body{font-size:17px}
+[data-type="1"] .nav a{font-size:15px}
+.tsw{position:fixed;z-index:50;left:50%;bottom:14px;transform:translateX(-50%);display:flex;background:#1a1a1a;color:#fff;border-radius:16px;padding:5px;font:600 15px/1.2 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.tsw button{min-height:50px;padding:6px 18px;border-radius:12px;white-space:nowrap}.tsw span{display:block;font-weight:400;font-size:13px;opacity:.8}.tsw [aria-pressed=true]{background:#fff;color:#1a1a1a}
+.ft{padding-bottom:84px}
+@media(max-width:700px){.tsw{left:10px;right:10px;transform:none}.tsw button{flex:1;padding:6px 2px;font-size:14px}.tsw span{font-size:12px}}
