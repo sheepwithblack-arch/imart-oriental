@@ -27,14 +27,14 @@ privacy:[['Privacy','隐私政策'],(c)=>[
 <h2>Why</h2><ul><li>To pack your order, contact you about it and hand it over. We need this to provide what you asked for (contract).</li><li>To keep the shop safe and fix problems (our legitimate interests).</li></ul><p>Without your name, phone and email we can’t take an online order. We don’t use your details for marketing.</p>
 <h2>Who sees them</h2><p>iMart staff who handle orders, and the companies that run our website and send our emails: Cloudflare and <mark>[Resend, if chosen 如採用]</mark>. They may handle data outside the UK, with legal safeguards in place. We never sell your details.</p>
 <h2>How long</h2><p>We erase your name, phone and email ${c.keep} days after your order is finished. We may keep the list of items and totals, without your details.</p>
-<h2>On your device</h2><p>We store your basket and language choice in your browser so the shop works. We don’t use advertising or tracking cookies.</p>
+<h2>On your device</h2><p>We store your basket, language choice and links to your recent orders in your browser so the shop works. We don’t use advertising or tracking cookies.</p>
 <h2>Your rights</h2><p>You can ask to see, correct, delete or move your details, or ask us to limit or stop using them. Email us and we’ll reply within one month. You can also complain to the Information Commissioner’s Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</p>`,
 `<p>本政策说明你在网上下单时，我们如何处理你的资料。负责机构为 ${CO}。如有疑问，请电邮 ${MAIL}。</p>
 <h2>收集哪些资料</h2><p>姓名、电话、电邮、所订商品和取货时间。为防止滥用，我们会保留经加密处理的网络地址，最多一天。我们不会收集银行卡资料。</p>
 <h2>用途</h2><ul><li>备货、就订单联络你和交货，这是提供服务所必需的（合约）。</li><li>保障网店安全和处理问题（正当利益）。</li></ul><p>没有姓名、电话和电邮，我们无法接受网上订单。我们不会把资料用于推广。</p>
 <h2>谁会看到</h2><p>处理订单的 iMart 员工，以及为我们运作网站和发送电邮的公司：Cloudflare 和 <mark>[Resend, if chosen 如採用]</mark>。它们可能在英国以外处理资料，并受法律保障措施约束。我们绝不出售你的资料。</p>
 <h2>保留多久</h2><p>订单完成 ${c.keep} 天后，我们会删除你的姓名、电话和电邮。商品清单和金额可能会保留，但不包含你的个人资料。</p>
-<h2>你的装置</h2><p>我们会在浏览器内储存购物篮和语言选择，让网店正常运作。我们不使用广告或追踪 cookies。</p>
+<h2>你的装置</h2><p>我们会在浏览器内储存购物篮、语言选择和最近订单的链接，让网店正常运作。我们不使用广告或追踪 cookies。</p>
 <h2>你的权利</h2><p>你可以要求查阅、更正、删除或转移资料，或要求限制或停止使用。请电邮我们，我们会在一个月内回复。你也可以向英国信息专员办公室（ICO）投诉：<a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>。</p>`]]};
 function legal(k){
   const [h,f]=LEGAL[k],i=S.info||{},hold=i.holdDays??1,body=f({min:gbp(cfg.collectMin),hold:t(`${hold} day${hold===1?'':'s'}`,`${hold} 天`),keep:i.keepDays||90});

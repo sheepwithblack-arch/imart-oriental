@@ -57,11 +57,11 @@ function shell(main){
   <div class="serv"><div class="w"><span>${cfg.delivery?t(`Free Click &amp; Collect in the West End, or delivery to ${zones()}`,`格大店免费自取，或送货到 ${zones()}`):t('Free Click &amp; Collect from iMart West End, 53 Crow Road, G11 7SH','到 iMart 格大店免费自取：53 Crow Road, G11 7SH')}</span></div></div>
   <header class="hdr"><div class="w"><button class="menu" data-act="menu" aria-label="${t('Menu','目录')}">${ICON.menu}</button><a class="logo" href="#home" aria-label="iMart Oriental, ${t('shop home','主页')}"><img src="img/logo-red.svg" alt="iMart Oriental" width="278" height="140"></a>
   <form class="srch" role="search"><input id="q" type="search" value="${esc(S.q)}" placeholder="${t('Search sushi, hot pot, 火锅','搜索：火锅、寿司、noodles')}" aria-label="${t('Search products','搜索商品')}" autocomplete="off"><button aria-label="${t('Search','搜索')}">${ICON.find}</button></form>
-  <button class="lang" data-act="lang">${t('中文','English')}</button><a class="sto" href="#stores">${t('Stores','分店')}</a><a class="bk" href="#basket" aria-label="${t('Basket','购物篮')}, ${T.n}">${ICON.cart}<span id="bk">${gbp(T.sub)}</span></a></div></header>
+  <button class="lang" data-act="lang">${t('中文','English')}</button>${LIVE?`<a class="sto" href="#orders">${t('My orders','我的订单')}</a>`:''}<a class="sto" href="#stores">${t('Stores','分店')}</a><a class="bk" href="#basket" aria-label="${t('Basket','购物篮')}, ${T.n}">${ICON.cart}<span id="bk">${gbp(T.sub)}</span></a></div></header>
   <nav class="nav" aria-label="${t('Departments','分类')}"><div class="w">${navLinks()}</div></nav>
   <main id="main">${main}</main>
   <footer class="ft"><div class="w"><div class="fg"><div><b>iMart Oriental</b><p>${t('Authentic Asian groceries in Glasgow','格拉斯哥亚洲超市')}</p></div>
-  <nav aria-label="${t('Site','网站')}"><h2>${t('Site','网站')}</h2><a href="#home">${t('Home','主页')}</a><a href="#stores">${t('Store Info','分店资讯')}</a><a href="#contact">${t('Contact Us','联络我们')}</a><a href="#terms">${t('Terms','条款与细则')}</a><a href="#privacy">${t('Privacy','隐私政策')}</a></nav>
+  <nav aria-label="${t('Site','网站')}"><h2>${t('Site','网站')}</h2><a href="#home">${t('Home','主页')}</a>${LIVE?`<a href="#orders">${t('My orders','我的订单')}</a>`:''}<a href="#stores">${t('Store Info','分店资讯')}</a><a href="#contact">${t('Contact Us','联络我们')}</a><a href="#terms">${t('Terms','条款与细则')}</a><a href="#privacy">${t('Privacy','隐私政策')}</a></nav>
   <nav aria-label="${t('Stores','门店')}"><h2>${t('Stores','门店')}</h2>${['City Centre','West End','Finnieston'].map(x=>`<a href="#stores">iMart Oriental ${x}</a>`).join('')}</nav>
   <div><h2>${t('Contact','联络方式')}</h2><a href="mailto:hello@imartoriental.uk">hello@imartoriental.uk</a></div></div><p class="cr">© 2026 iMart Oriental · Glasgow, Scotland</p></div></footer>`;
 }
@@ -214,7 +214,7 @@ async function place(){
   const body={items:T.items.map(({p,q})=>({id:p.id,q})),total:T.items.reduce((a,{p,q})=>a+Math.round(p.price*100)*q,0),day:d.k,slot:S.slot,name:f.nm,phone:f.ph,email:f.em,agree:!!f.ag,lang:S.zh?'zh':'en'};
   const print=JSON.stringify(body);let k=LS.get('im2_try',null);if(k?.print!==print)LS.set('im2_try',k={print,key:crypto.randomUUID()});
   S.busy=true;render();
-  try{const o=await api('orders',{...body,idem:k.key});S.order=o;cart={};LS.set('im2_cart',cart);LS.set('im2_try',null);S.busy=false;location.hash='order-'+o.token}
+  try{const o=await api('orders',{...body,idem:k.key});S.order=o;remember(o.token);cart={};LS.set('im2_cart',cart);LS.set('im2_try',null);S.busy=false;location.hash='order-'+o.token}
   catch(e){
     S.busy=false;S.err=[why(e.code)];
     if(e.code==='oos')for(const id of e.ids)delete cart[id];LS.set('im2_cart',cart);
@@ -233,7 +233,22 @@ function orderPage(token){ // live orders; the link in the customer's email open
   <div class="card2">${o.lines.map(l=>`<div class="r"${l.oos?' style="color:var(--mut)"':''}><span>${l.q} × ${esc(S.zh?l.zh:l.name)} ${esc(l.size)}${l.oos?` <b>(${t('out of stock','缺货')})</b>`:''}</span><span>${l.oos?`<s>${gbp(l.price*l.q/100)}</s>`:gbp(l.price*l.q/100)}</span></div>`).join('')}${on||o.status==='done'?`<div class="r t"><span>${o.status==='done'?t('Total','合计'):t('To pay in store','到店付款')}</span><span>${gbp(o.due/100)}</span></div>`:''}</div>
   <p style="margin-top:22px"><a class="btn" href="#home">${t('Back to shop','返回网店')}</a></p>${o.status==='new'?`<p style="margin-top:14px"><button class="lnk" data-act="cancel">${S.sure?t('Tap again to cancel this order','再按一次确认取消'):t('Cancel this order','取消订单')}</button></p>`:''}</div>`;
 }
-async function loadOrder(token){try{const o=await api('orders/'+token);S.order=o}catch(e){if(e.code==='not_found')S.order=null;else S.err=[why(e.code)]}if(cur==='order-'+token)render()}
+// My orders: this browser remembers the secret links of its orders (placed here, or opened from the email). No account needed
+const mine=()=>LS.get('im2_mine',[]);
+const remember=k=>LS.set('im2_mine',[k,...mine().filter(x=>x!==k)].slice(0,10));
+function myOrders(){
+  const L=S.mine,none=!mine().length;
+  return `<div class="w">${crumb([[t('My orders','我的订单')]])}<div class="lh"><h1>${t('My orders','我的订单')}</h1></div>${none?`<p>${t('No orders on this device yet. To see an order from another device, use the button in your order email.','这部装置还没有订单。如用其他装置下单，请按订单电邮里的按钮查看。')}</p>`
+  :!L?`<p aria-live="polite">${t('Loading your orders…','正在载入订单…')}</p>`
+  :`${S.err.length?`<div class="err" role="alert">${S.err.join('<br>')}</div>`:''}<div class="mine">${L.map(o=>`<a href="#order-${o.token}"><span><b>${t(...STATE[o.status])}</b>${o.no}<br>${t('Collect','取货')} ${dayName(o.day,true)} <span style="white-space:nowrap">${o.slot}</span></span>${/^(cancelled|expired)$/.test(o.status)?'':`<b class="amt">${gbp(o.due/100)}</b>`}</a>`).join('')}</div>`}</div>`;
+}
+async function loadMine(){
+  const got=await Promise.all(mine().map(k=>api('orders/'+k).catch(e=>e.code==='not_found'?k:null)));
+  const gone=got.filter(x=>typeof x==='string');if(gone.length)LS.set('im2_mine',mine().filter(k=>!gone.includes(k)));
+  S.mine=got.filter(x=>x?.token).sort((a,b)=>b.no.split('-W')[1]-a.no.split('-W')[1]);S.err=got.includes(null)?[why('network')]:[];
+  if(cur==='orders')render();
+}
+async function loadOrder(token){try{const o=await api('orders/'+token);S.order=o;if(!mine().includes(token))remember(token)}catch(e){if(e.code==='not_found')S.order=null;else S.err=[why(e.code)]}if(cur==='order-'+token)render()}
 async function cancelOrder(){if(!S.sure){S.sure=true;return render()}S.sure=false;try{S.order=await api(`orders/${S.order.token}/cancel`,{});S.err=[]}catch(e){S.err=[why(e.code)];return loadOrder(S.order.token)}render()}
 function done(){const o=S.last;if(!o)return basket();return `<div class="w narrow"><img src="img/cart.png" alt=""><h1>${t(`Thank you, order ${o.no} is in`,`谢谢，已收到订单 ${o.no}`)}</h1><p>${o.mode==='delivery'?t('Delivery to','送货到')+' '+esc(o.pc):t('Collect from iMart West End, 53 Crow Road','到 iMart 格大店取货，53 Crow Road')}<br><b>${o.when}</b></p><p class="small" style="margin:14px 0 22px">${t('To pay in store','到店付款')}: ${gbp(o.total)}. ${t('We’ll email you when it’s ready.','备好货会发电邮通知你。')}</p><a class="btn" href="#home">${t('Back to shop','返回网店')}</a><p class="small" style="margin-top:18px">測試版：<a href="#staff" style="text-decoration:underline">到店員後台看這張訂單</a></p></div>`}
 const contact=()=>`<div class="w">${crumb([[t('Contact Us','联络我们')]])}<div class="lh"><h1>${t('Contact Us','联络我们')}</h1></div><div class="info ct"><a href="mailto:hello@imartoriental.uk">hello@imartoriental.uk</a><a href="https://www.instagram.com/imart_glasgow/">Instagram</a><a href="https://www.facebook.com/profile.php?id=61559972515375">Facebook</a></div></div>`;
@@ -275,6 +290,7 @@ function view(h){
   else if(h==='offers')main=list(t('This week’s offers','本周优惠'),[[t('Offers','优惠')]],PRODUCTS.filter(p=>p.offer));
   else if(h==='search')main=list(t(`Results for “${esc(S.q)}”`,`“${esc(S.q)}”的搜索结果`),[[t('Search','搜索')]],search(S.q));
   else if(h==='basket')main=basket();else if(h==='checkout')main=checkout();else if(h==='done')main=done();else if(h==='stores')main=stores();else if(h==='contact')main=contact();else if(LEGAL[h])main=legal(h);
+  else if(LIVE&&h==='orders')main=myOrders();
   else if(LIVE&&(m=h.match(/^order-([\w-]+)$/)))main=orderPage(m[1]);
   return shell(main);
 }
@@ -309,7 +325,7 @@ function route(){
   if(h!==cur){S.sub=+(h.match(/^d-[a-z]+-(\d)/)||[])[1]||(/-0$/.test(h)?0:-1);S.country='';S.brand='';S.shown=0;S.sort='pop';S.err=[];if(h!=='search')S.q=''}
   if(back)VIEW.forEach(k=>S[k]=back[k]??S[k]);
   S.sure=false;cur=h;render();window.scrollTo(0,back?back.y:0);
-  const live=LIVE&&h.match(/^order-([\w-]+)$/);if(live)loadOrder(live[1]);
+  const live=LIVE&&h.match(/^order-([\w-]+)$/);if(live)loadOrder(live[1]);if(LIVE&&h==='orders')loadMine();
   if(LIVE&&h==='checkout')loadShop().then(render,()=>{});
   document.querySelectorAll('.rail,.chips').forEach(e=>{const o=e.querySelector('.on');e.scrollLeft=o?o.offsetLeft-e.offsetLeft-16:0});
 }
@@ -332,7 +348,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='lang'){S.zh=!S.zh;LS.set('im2_zh',S.zh);S.slot='';render()}
   else if(d.act==='toggleDel'){setCfg('delivery',!cfg.delivery);S.mode='collect';render()}
   else if(d.act==='resetCfg'){cfg={...DEFAULTS};LS.set('im2_cfg',{});render()}
-  else if(d.act==='menu'){$('#sheet').innerHTML=`<div><button class="x">${t('Close','关闭')}</button>${navLinks()}<a class="q" href="#stores">${t('Our stores','分店资讯')}</a><button class="q" data-act="lang">${t('中文','English')}</button></div>`;$('#sheet').classList.add('on');$('#sheet .x').focus()}
+  else if(d.act==='menu'){$('#sheet').innerHTML=`<div><button class="x">${t('Close','关闭')}</button>${navLinks()}${LIVE?`<a class="q" href="#orders">${t('My orders','我的订单')}</a>`:''}<a class="q" href="#stores">${t('Our stores','分店资讯')}</a><button class="q" data-act="lang">${t('中文','English')}</button></div>`;$('#sheet').classList.add('on');$('#sheet .x').focus()}
   else if(d.act==='pay')place();else if(d.act==='cancel')cancelOrder();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on')});
@@ -348,5 +364,5 @@ window.addEventListener('hashchange',route);
 // keep typed checkout details when a new version of this page reloads it
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({form:S.form,mode:S.mode,day:S.day,slot:S.slot}));
 const start=d=>{if(d)Object.assign(S,d);route()};
-if(LIVE){loadShop().catch(()=>{S.paused=true}).then(()=>start());setInterval(()=>{const m=cur.match(/^order-([\w-]+)$/);if(m&&!document.hidden&&!S.sure)loadOrder(m[1])},30000)}
+if(LIVE){loadShop().catch(()=>{S.paused=true}).then(()=>start());setInterval(()=>{const m=cur.match(/^order-([\w-]+)$/);if(document.hidden)return;if(m&&!S.sure)loadOrder(m[1]);if(cur==='orders')loadMine()},30000)}
 else if(hot?.ready)hot.ready(start);else start(hot?.data);
