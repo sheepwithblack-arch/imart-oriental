@@ -1,12 +1,20 @@
 // Copies the shop and the staff app into public/, and makes the price list the server trusts.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 const here = path.resolve(import.meta.dirname, '..'), shop = path.join(here, '../shop'), out = path.join(here, 'public');
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(shop, out, { recursive: true });
 fs.cpSync(path.join(here, 'staff'), path.join(out, 'staff'), { recursive: true });
 fs.copyFileSync(path.join(here, '../favicon-512.png'), path.join(out, 'staff/icon-512.png'));
 fs.copyFileSync(path.join(here, '../apple-touch-icon.png'), path.join(out, 'staff/icon-180.png'));
+
+// The staff app stays open on phones for days. Its own version, sent with every answer, tells it when to load itself again
+const staff = path.join(here, 'staff'), hash = createHash('sha256');
+for (const f of fs.readdirSync(staff).sort()) hash.update(f).update(fs.readFileSync(path.join(staff, f)));
+const version = hash.digest('hex').slice(0, 12), app = path.join(out, 'staff/staff.js');
+fs.writeFileSync(app, `const VERSION = '${version}';\n` + fs.readFileSync(app, 'utf8'));
+fs.writeFileSync(path.join(here, 'src/version.json'), JSON.stringify({ version }));
 
 const html = path.join(out, 'index.html');
 let page = fs.readFileSync(html, 'utf8');

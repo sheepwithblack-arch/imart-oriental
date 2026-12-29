@@ -1,6 +1,7 @@
 // iMart web shop server: orders, collection slots, staff app and notifications.
 // Customers pay in store. Prices and totals always come from here, never from the customer's browser.
 import catalogue from './catalogue.json';
+import { version } from './version.json';
 import { SCHEMA, DEFAULTS } from './schema.js';
 import { glasgow, addDays, days, slotsFor, orderNo } from './time.js';
 import { priceOn } from './price.js';
@@ -290,7 +291,7 @@ async function handle(req, env, ctx) {
   if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
   if (+req.headers.get('content-length') > 60000) return fail('too_big', 413);
   await setup(env.DB);
-  if (p.startsWith('/api/staff/')) return staffApi(req, env, ctx, p.slice(11), url.origin);
+  if (p.startsWith('/api/staff/')) { const r = await staffApi(req, env, ctx, p.slice(11), url.origin); r.headers.set('x-app-version', version); return r; }
   if (p === '/api/shop' && req.method === 'GET') return shopInfo(env);
   if (p === '/api/orders' && req.method === 'POST') return placeOrder(req, env, ctx, url.origin);
   const m = p.match(/^\/api\/orders\/([\w-]{20,64})(\/cancel)?$/);

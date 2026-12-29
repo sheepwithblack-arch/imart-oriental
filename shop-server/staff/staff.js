@@ -3,9 +3,22 @@ const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&
 const gbp = p => '£' + (p / 100).toFixed(2), dm = d => `${+d.slice(8, 10)}/${+d.slice(5, 7)}`;
 const A = { me: null, setup: false, page: 'orders', tab: 'new', open: null, orders: null, products: null, q: '', settings: null, people: null, messages: null, err: '', busy: false, sure: '', push: '' };
 const WHY = { login: '用戶名稱或密碼不正確', code: '設定碼不正確', too_many: '嘗試太多次，請十五分鐘後再試', password: '密碼最少 10 個字', user: '用戶名稱用 2–30 個英文字母或數字', name: '請輸入姓名', taken: '這個用戶名稱已有人使用', done: '已經設定過，請直接登入', not_yours: '這張訂單由其他同事負責，請先按「由我接手」', changed: '這張訂單剛由其他同事更新，已重新載入', not_picked: '仍有貨品未剔選', all_gone: '全部貨品都缺貨，請取消訂單', manager: '只有經理可以更改', price: '價錢不正確', maxOrder: '訂單上限不能低於最低消費', special: '特別日子的格式不正確', open: '營業時間不正確', network: '未能連線，請檢查網絡後再試', self: '不能刪除自己' };
+// After an update, phones that still have the old app open load it again by themselves (VERSION is added by scripts/build.mjs)
+let newest = VERSION, sending = 0;
+function renew() {
+  if (newest === VERSION || A.busy || A.sure || sending) return false;
+  try {
+    const t = JSON.parse(sessionStorage.getItem('renew') || '{}');
+    if (t.v === newest && Date.now() - t.at < 6e4) return false; // just tried: the update is still on its way
+    sessionStorage.setItem('renew', JSON.stringify({ v: newest, at: Date.now(), tab: A.tab, open: A.open }));
+  } catch { return false; }
+  location.reload(); return true;
+}
 async function api(path, body) {
-  const r = await fetch('/api/staff/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}).catch(() => null);
-  const d = await r?.json().catch(() => null);
+  if (body) sending++;
+  const r = await fetch('/api/staff/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}).catch(() => null).finally(() => { if (body) sending--; });
+  const d = await r?.json().catch(() => null), v = r?.headers.get('x-app-version');
+  if (v) newest = v;
   if (r?.status === 401 && d?.error === 'signed_out') { A.me = null; draw(); }
   if (!r?.ok || !d) throw new Error(d?.error || 'network');
   return d;
@@ -85,6 +98,7 @@ async function load(quiet) {
     if (A.page === 'orders' || !A.orders) A.orders = await api('orders');
     if (!quiet && A.page === 'products') A.products = await api('products');
     if (!quiet && A.page === 'settings') [A.settings, A.messages, A.people] = await Promise.all([api('settings'), api('messages'), A.me.role === 'manager' ? api('people') : null]);
+    if (A.page === 'orders' && renew()) return;
     if (!quiet || A.page === 'orders') draw();
   } catch (e) { if (!quiet) oops(e); }
 }
@@ -166,6 +180,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
 setInterval(() => { if (!document.hidden && !A.busy && !A.sure) load(true); }, 20000);
 async function start() {
   try { const s = await api('state'); A.me = s.me; A.setup = s.setup; } catch (e) { A.err = why(e); }
+  try { const t = JSON.parse(sessionStorage.getItem('renew') || '{}'); if (Date.now() - t.at < 15e3 && t.tab) { A.tab = t.tab; A.open = t.open; } } catch { /* start at the list */ }
   draw(); if (!A.me) return; await load(); await pushState().catch(() => { A.push = 'none'; });
 }
 start();
