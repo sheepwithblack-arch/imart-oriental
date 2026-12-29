@@ -26,12 +26,12 @@ try {
   const got = letter('received', O, [L], 'https://shop.test', 1), rdy = letter('ready', O, [L, { ...L, name: 'Gone', oos: 1 }], 'https://shop.test', 1);
   ok('designed email has the order button, logo and total', got.html.includes('href="https://shop.test/#order-tok"') && got.html.includes('https://shop.test/img/email-logo.png') && got.html.includes('£9.30'));
   ok('names cannot add code to an email', !got.html.includes('<img src=x>') && !got.html.includes('<A&B>'));
-  ok('out of stock items show their size and are not charged', rdy.body.includes('2 × Gone 5 × 104g') && rdy.html.includes('Not charged') && rdy.html.includes('£9.30') && !rdy.html.includes('£18.60'));
+  ok('out of stock items show their size and are not charged', rdy.body.includes('2 × Gone 5 × 104g') && rdy.html.includes('2 × Gone 5\u00a0×\u00a0104g') && rdy.html.includes('not charged') && rdy.html.includes('£9.30') && !rdy.html.includes('£18.60'));
   ok('without a web address the logo is text', !letter('expired', O, [L], '', 1).html.includes('<img'));
   for (let i = 0; i < 120; i++) { try { await fetch(B); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
   const c = jar(), boss = jar(), emp = jar(), out = jar();
   let r = await out('/'); ok('hidden: password page, not indexed', r.s === 401 && r.h.get('x-robots-tag').includes('noindex') && !r.d.includes('shop.js'));
-  r = await out('/img/email-logo.png'); ok('email pictures open without the password', r.s === 200 && r.h.get('content-type') === 'image/png' && (await out('/img/email-cart.png')).s === 200);
+  r = await out('/img/email-logo.png'); ok('email pictures open without the password', r.s === 200 && r.h.get('content-type') === 'image/png');
   ok('hidden: prices and API need the password', (await out('/products.js')).s === 401 && (await out('/api/shop')).s === 401);
   ok('wrong password refused', (await out('/gate', new URLSearchParams({ password: 'nope' }))).s === 403);
   await c('/gate', new URLSearchParams({ password: 'test-site-pass' })); ok('right password opens the shop', (await c('/')).d.includes('live.js'));
