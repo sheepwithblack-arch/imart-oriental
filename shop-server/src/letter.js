@@ -4,6 +4,7 @@ const gbp = p => '£' + (p / 100).toFixed(2);
 export const due = lines => lines.reduce((a, l) => a + (l.oos ? 0 : l.price * l.q), 0);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const SHOP = 'iMart Oriental West End', ADDRESS = '53 Crow Road, Glasgow G11 7SH', MAIL = 'orders@imartoriental.uk';
+const MAP = 'https://www.google.com/maps/search/?api=1&query=iMart+Oriental+53+Crow+Road+Glasgow+G11+7SH';
 const RED = '#d90a14', INK = '#1b1616', MUT = '#5f554f', LINE = '#e8dfd4';
 
 // origin: address of the shop, for the order link and the pictures. Without it the logo is written as text.
@@ -39,7 +40,7 @@ export function letter(kind, o, lines, origin, holdDays) {
   const logo = origin ? `<img src="${esc(origin)}/img/email-logo.png" width="99" height="50" alt="iMart Oriental" style="display:block;border:0;color:${RED};font-size:20px;font-weight:bold">` : p('iMart Oriental', `font-size:20px;font-weight:bold;color:${RED}`);
   const body = !live ? '' : `
 ${p(`${day}<br>${esc(o.slot)}`, 'padding-top:28px;font-size:22px;line-height:1.35;font-weight:bold')}
-${p(`${SHOP}<br>${ADDRESS}`, 'padding:6px 0 28px')}
+${p(`${SHOP}<br>${ADDRESS}<br><a href="${esc(MAP)}" style="color:${INK};text-decoration:underline">${t('Get directions', '查看地图')}</a>`, 'padding:6px 0 28px')}
 ${items(here, 1)}
 ${gone.length ? `<div style="padding-top:18px;color:${MUT}">${p(out, 'font-weight:bold')}${items(gone)}</div>` : ''}
 ${table(`<tr><td style="padding-top:14px;border-top:1px solid ${LINE};font-weight:bold">${pay}</td><td align="right" style="padding-top:14px;border-top:1px solid ${LINE};font-size:26px;line-height:1.2;font-weight:bold;white-space:nowrap">${total}</td></tr>`, 'margin-top:14px')}
