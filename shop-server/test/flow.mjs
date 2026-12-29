@@ -29,7 +29,7 @@ try {
   ok('out of stock items show their size and are not charged', rdy.body.includes('2 × Gone 5 × 104g') && rdy.html.includes('2 × Gone 5\u00a0×\u00a0104g') && rdy.html.includes('not charged') && rdy.html.includes('£9.30') && !rdy.html.includes('£18.60'));
   ok('without a web address the logo is text', !letter('expired', O, [L], '', 1).html.includes('<img'));
   for (let i = 0; i < 120; i++) { try { await fetch(B); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
-  const c = jar(), boss = jar(), emp = jar(), out = jar();
+  const c = jar(), boss = jar(), emp = jar(), bob = jar(), out = jar();
   let r = await out('/'); ok('hidden: password page, not indexed', r.s === 401 && r.h.get('x-robots-tag').includes('noindex') && !r.d.includes('shop.js'));
   r = await out('/img/email-logo.png'); ok('email pictures open without the password', r.s === 200 && r.h.get('content-type') === 'image/png');
   ok('hidden: prices and API need the password', (await out('/products.js')).s === 401 && (await out('/api/shop')).s === 401);
@@ -63,6 +63,7 @@ try {
   ok('first manager made', (await boss('/api/staff/setup', { code: 'test-setup-code-1', user: 'boss', name: 'Boss', password: 'long-password-1' })).s === 200);
   ok('setup works only once', (await out('/api/staff/setup', { code: 'test-setup-code-1', user: 'b2', name: 'B', password: 'long-password-1' })).d.error === 'done');
   await boss('/api/staff/people', { user: 'amy', name: 'Amy', password: 'long-password-2', role: 'staff' });
+  await boss('/api/staff/people', { user: 'bob', name: 'Bob', password: 'long-password-3', role: 'staff' }); await bob('/api/staff/login', { user: 'bob', password: 'long-password-3' });
   ok('colleague signs in', (await emp('/api/staff/login', { user: 'amy', password: 'long-password-2' })).s === 200 && (await out('/api/staff/login', { user: 'amy', password: 'wrong-password' })).s === 403);
   ok('colleague cannot change prices, rules or people', (await emp('/api/staff/products', { id: ids[0], pence: 1 })).s === 403 && (await emp('/api/staff/settings', { collectMin: 0 })).s === 403 && (await emp('/api/staff/people')).s === 403);
   if (dealId) {
@@ -72,10 +73,18 @@ try {
     await new Promise(r => setTimeout(r, 300)); const m = (await boss('/api/staff/messages')).d.find(m => m.subject.includes(D.no));
     ok('email shows the offer total', m.body.includes('To pay in store: £' + (D.off * D.n / 100).toFixed(2)));
   }
-  const no = +o1.no.slice(1), mv = (w, from, to, x = no) => w(`/api/staff/orders/${x}/move`, { from, to });
+  const no = +o1.no.split('-W')[1] - 1000, mv = (w, from, to, x = no) => w(`/api/staff/orders/${x}/move`, { from, to });
+  const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  ok('order number: collection day, store, running number', no === 1 && o1.no === `${DAYS[new Date(day + 'T12:00:00Z').getUTCDay()]}-W1001`);
   ok('start picking', (await mv(emp, 'new', 'picking')).s === 200); ok('two colleagues cannot start the same order', (await mv(boss, 'new', 'picking')).s === 409);
   ok('customer cannot cancel once picking starts', (await c(`/api/orders/${o1.token}/cancel`, {})).d.error === 'started');
   ok('cannot finish before all is picked', (await mv(emp, 'picking', 'ready')).d.error === 'not_picked');
+  const seen = async w => (await w('/api/staff/orders')).d.find(o => o.no === no), line = (w, i, x) => w(`/api/staff/orders/${no}/line`, { i, ...x }), take = (w, updated) => w(`/api/staff/orders/${no}/take`, { updated });
+  let s1 = await seen(boss); ok('everyone sees who is packing', s1.by === 'Amy' && !s1.mine && (await seen(emp)).mine && s1.ref === o1.no);
+  ok('others cannot tick, finish or cancel it', (await line(boss, 0, { picked: true })).d.error === 'not_yours' && (await mv(boss, 'picking', 'ready')).d.error === 'not_yours' && (await mv(boss, 'picking', 'cancelled')).d.error === 'not_yours');
+  const takes = await Promise.all([take(boss, s1.updated), take(bob, s1.updated)]); ok('two people take over at once: only one gets it', takes.filter(x => x.s === 200).length === 1 && takes.filter(x => x.d.error === 'changed').length === 1);
+  const winner = takes[0].s === 200 ? boss : bob; ok('after taking over, only the new colleague can tick', (await line(winner, 0, { picked: true })).s === 200 && (await line(emp, 0, { picked: false })).d.error === 'not_yours');
+  ok('taking it back keeps what was ticked', (await take(emp, (await seen(emp)).updated)).s === 200 && (await seen(emp)).mine && (await seen(emp)).lines[0].picked === 1);
   await emp(`/api/staff/orders/${no}/line`, { i: 0, picked: true }); await emp(`/api/staff/orders/${no}/line`, { i: 1, oos: true });
   ok('ready with one item missing', (await mv(emp, 'picking', 'ready')).s === 200);
   const after = (await c('/api/orders/' + o1.token)).d; ok('missing item is taken off the total', after.due === cat[ids[0]].pence * 3 && after.lines[1].oos);

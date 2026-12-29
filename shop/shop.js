@@ -202,11 +202,12 @@ async function loadShop(){ // prices, stock, opening hours and free collection t
   S.days=d.days;S.paused=d.paused;S.info=d;Object.assign(cfg,{delivery:false,collectMin:d.collectMin/100,leadHours:d.leadHours});OPEN.splice(0,2,...d.open);
   for(const p of PRODUCTS){p.shelf??=p.price;const o=d.over[p.id];p.price=o?o.pence/100:p.shelf;p.oos=!!o?.oos;p.offer=!!o?.offer;p.was=o?.was/100||0}
 }
+const d3=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'}).toUpperCase(); // same order numbers as the server
 async function place(){
   if(S.busy)return;S.err=validate();if(S.err.length)return render();
   const T=totals(),f=S.form,d=days()[S.day];
   if(!LIVE){
-    S.last={no:'W'+(1001+orders.length),status:'new',mode:T.del?'delivery':'collect',when:`${d.l} (${d.k.split('-').reverse().slice(0,2).join('/')}) ${S.slot}`,name:f.nm.trim(),phone:f.ph.trim(),email:f.em.trim(),pc:T.del?f.pc.trim().toUpperCase():'',addr:T.del?f.ad.trim():'',total:T.total,lines:T.items.map(({p,q})=>({id:p.id,q,price:p.price}))};
+    S.last={no:d3(d.k)+'-W'+(1001+orders.length),status:'new',mode:T.del?'delivery':'collect',when:`${d.l} (${d.k.split('-').reverse().slice(0,2).join('/')}) ${S.slot}`,name:f.nm.trim(),phone:f.ph.trim(),email:f.em.trim(),pc:T.del?f.pc.trim().toUpperCase():'',addr:T.del?f.ad.trim():'',total:T.total,lines:T.items.map(({p,q})=>({id:p.id,q,price:p.price}))};
     orders=[S.last,...orders];LS.set('im2_orders',orders);S.tab='new';cart={};LS.set('im2_cart',cart);location.hash='done';return;
   }
   // The same key until the order goes through, so tapping twice or a lost connection cannot make two orders

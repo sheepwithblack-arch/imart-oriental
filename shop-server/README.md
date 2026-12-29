@@ -16,3 +16,5 @@ Secrets, typed into Cloudflare and never saved here:
 | `PUBLIC_SHOP` | Set to `yes` on opening day to remove the password page |
 
 Prices come from `shop/products.js` plus any change made in the staff app. In-store offers are in `shop/offers.js`: a dated offer starts and stops by itself (Glasgow time), and a customer keeps the price shown when they ordered. Never commit sales figures: this repository is public.
+
+Order numbers look like `TUE-W1001`: day of collection, store (W is West End), and a running number that never starts again. Only the colleague who started packing an order can tick its items; another can take it over with 由我接手.

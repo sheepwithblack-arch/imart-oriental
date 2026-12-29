@@ -2,7 +2,7 @@
 // Customers pay in store. Prices and totals always come from here, never from the customer's browser.
 import catalogue from './catalogue.json';
 import { SCHEMA, DEFAULTS } from './schema.js';
-import { glasgow, addDays, days, slotsFor } from './time.js';
+import { glasgow, addDays, days, slotsFor, orderNo } from './time.js';
 import { priceOn } from './price.js';
 import { random, hmac, same, passwordHash, cookie, setCookie, limited, sha } from './security.js';
 import { email, pushAll, pushKeys, okEndpoint, due, overdue } from './notify.js';
@@ -44,7 +44,7 @@ async function shopInfo(env) {
     over: Object.fromEntries(Object.keys(catalogue).filter(id => over[id] || catalogue[id].offer).map(id => [id, priceOf(id, over, today)])),
     days: D.map(d => ({ day: d.day, slots: d.slots.filter(x => (used[d.day + x.slot] || 0) < s.slotCap).map(x => x.slot) })).filter(d => d.slots.length) });
 }
-const publicOrder = o => ({ no: 'W' + o.id, token: o.token, status: o.status, day: o.day, slot: o.slot, pay: o.pay, due: due(o.lines),
+const publicOrder = o => ({ no: orderNo(o), token: o.token, status: o.status, day: o.day, slot: o.slot, pay: o.pay, due: due(o.lines),
   lines: o.lines.map(l => ({ id: l.product, name: l.name, zh: l.zh, size: l.size, q: l.q, price: l.price, oos: !!l.oos })) });
 const byToken = async (db, token) => (await withLines(db, [await db.prepare('SELECT * FROM orders WHERE token=?').bind(token).first()].filter(Boolean)))[0];
 
@@ -114,8 +114,14 @@ async function placeOrder(req, env, ctx, origin) {
   ctx.waitUntil(Promise.all([keep, email(env, 'received', o, o.lines, origin, s), pushAll(env)]));
   return json(publicOrder(o), 201);
 }
-async function move(env, o, from, to, by, origin, ctx) {
-  const r = await env.DB.prepare('UPDATE orders SET status=?,updated=?,by_staff=? WHERE id=? AND status=?').bind(to, Date.now(), by, o.id, from).run();
+// Saves who is packing, but only if the change to the order just before it went through
+const picker = (db, id, me, now) => db.prepare("INSERT OR REPLACE INTO pickers(order_id,user) SELECT id,? FROM orders WHERE id=? AND status='picking' AND updated=? AND by_staff=?").bind(me.user, id, now, me.name);
+// me: the colleague doing it. Once packing has started, only the colleague packing the order can move it on
+async function move(env, o, from, to, by, origin, ctx, me) {
+  const now = Date.now(), mine = from === 'picking' ? ' AND EXISTS(SELECT 1 FROM pickers WHERE order_id=orders.id AND user=?)' : '';
+  const [r] = await env.DB.batch([
+    env.DB.prepare('UPDATE orders SET status=?,updated=?,by_staff=? WHERE id=? AND status=?' + mine).bind(to, now, by, o.id, from, ...(mine ? [me.user] : [])),
+    ...(to === 'picking' ? [picker(env.DB, o.id, me, now)] : [])]);
   if (!r.meta.changes) return false;
   if (['ready', 'cancelled', 'expired'].includes(to)) ctx.waitUntil((async () => email(env, to, o, o.lines, origin, await settings(env.DB)))());
   return true;
@@ -180,18 +186,26 @@ async function staffApi(req, env, ctx, path, origin) {
     return json({ ok: true }, 200, { 'set-cookie': setCookie('im_staff', '', 0) });
   }
   if (path === 'orders') {
-    const { results } = await db.prepare(`SELECT * FROM (SELECT * FROM orders WHERE status IN ${OPEN}) UNION ALL SELECT * FROM (SELECT * FROM orders WHERE status NOT IN ${OPEN} ORDER BY updated DESC LIMIT 40)`).all();
-    return json((await withLines(db, results)).map(o => ({ no: o.id, status: o.status, day: o.day, slot: o.slot, end: o.slot_end, late: overdue(o), name: o.name, phone: o.phone, by: o.by_staff, created: o.created, updated: o.updated, due: due(o.lines),
+    const { results } = await db.prepare(`SELECT o.*,p.user picker FROM (SELECT * FROM (SELECT * FROM orders WHERE status IN ${OPEN}) UNION ALL SELECT * FROM (SELECT * FROM orders WHERE status NOT IN ${OPEN} ORDER BY updated DESC LIMIT 40)) o LEFT JOIN pickers p ON p.order_id=o.id`).all();
+    return json((await withLines(db, results)).map(o => ({ no: o.id, ref: orderNo(o), mine: o.picker === me.user, status: o.status, day: o.day, slot: o.slot, end: o.slot_end, late: overdue(o), name: o.name, phone: o.phone, by: o.by_staff, created: o.created, updated: o.updated, due: due(o.lines),
       lines: o.lines.map(l => ({ i: l.i, id: l.product, img: catalogue[l.product]?.img, name: l.name, zh: l.zh, size: l.size, q: l.q, price: l.price, picked: l.picked, oos: l.oos })) })));
   }
-  if (post && (m = path.match(/^orders\/(\d+)\/(line|move)$/))) {
-    const [o] = await withLines(db, [await db.prepare('SELECT * FROM orders WHERE id=?').bind(+m[1]).first()].filter(Boolean));
+  if (post && (m = path.match(/^orders\/(\d+)\/(line|move|take)$/))) {
+    const [o] = await withLines(db, [await db.prepare('SELECT o.*,p.user picker FROM orders o LEFT JOIN pickers p ON p.order_id=o.id WHERE o.id=?').bind(+m[1]).first()].filter(Boolean));
     if (!o) return fail('not_found', 404);
+    if (m[2] === 'take') { // b.updated is what the colleague saw, so two people cannot both take it over
+      const now = Math.max(Date.now(), o.updated + 1);
+      const [r] = await db.batch([
+        db.prepare("UPDATE orders SET updated=?,by_staff=? WHERE id=? AND status='picking' AND updated=?").bind(now, me.name, o.id, +b.updated || 0),
+        picker(db, o.id, me, now)]);
+      return r.meta.changes ? json({ ok: true }) : fail('changed', 409);
+    }
+    if (o.status === 'picking' && o.picker !== me.user) return fail('not_yours', 409);
     if (m[2] === 'line') {
       if (!o.lines.some(l => l.i === b.i)) return fail('bad_request');
       const picked = b.picked ? 1 : 0, oos = b.oos ? 1 : 0;
       if (picked && oos) return fail('bad_request');
-      const r = await db.prepare("UPDATE lines SET picked=?,oos=? WHERE order_id=? AND i=? AND EXISTS(SELECT 1 FROM orders WHERE id=? AND status='picking')").bind(picked, oos, o.id, b.i, o.id).run();
+      const r = await db.prepare("UPDATE lines SET picked=?,oos=? WHERE order_id=? AND i=? AND EXISTS(SELECT 1 FROM orders JOIN pickers ON order_id=id WHERE id=? AND status='picking' AND user=?)").bind(picked, oos, o.id, b.i, o.id, me.user).run();
       return r.meta.changes ? json({ ok: true }) : fail('changed', 409);
     }
     const NEXT = { new: ['picking', 'cancelled'], picking: ['ready', 'new', 'cancelled'], ready: ['done', 'cancelled'] };
@@ -199,7 +213,7 @@ async function staffApi(req, env, ctx, path, origin) {
     if (!NEXT[o.status]?.includes(b.to)) return fail('bad_request');
     if (b.to === 'ready' && !o.lines.every(l => l.picked || l.oos)) return fail('not_picked', 409);
     if (b.to === 'ready' && o.lines.every(l => l.oos)) return fail('all_gone', 409);
-    return await move(env, o, b.from, b.to, me.name, origin, ctx) ? json({ ok: true }) : fail('changed', 409);
+    return await move(env, o, b.from, b.to, me.name, origin, ctx, me) ? json({ ok: true }) : fail('changed', 409);
   }
   if (path === 'products') {
     if (!post) { const over = await prices(db); return json(Object.entries(catalogue).map(([id, p]) => ({ id, name: p.name, zh: p.zh, size: p.size, img: p.img, base: p.pence, ...priceOf(id, over, glasgow().day), to: p.offer?.to }))); }
@@ -214,7 +228,7 @@ async function staffApi(req, env, ctx, path, origin) {
   if (path === 'latest') { // what a notification says
     const o = await db.prepare("SELECT id,day,slot,total FROM orders WHERE status='new' ORDER BY id DESC LIMIT 1").first();
     const n = await db.prepare("SELECT COUNT(*) n FROM orders WHERE status='new'").first('n');
-    return json({ n, order: o });
+    return json({ n, order: o && { ...o, ref: orderNo(o) } });
   }
   if (path === 'push') {
     if (!post) return json({ key: (await pushKeys(db)).pub });
@@ -312,6 +326,7 @@ export default {
     await db.batch([
       db.prepare(`DELETE FROM messages WHERE created<?`).bind(old),
       db.prepare(`UPDATE orders SET name='',phone='',email='' WHERE updated<? AND status NOT IN ${OPEN} AND email<>''`).bind(old),
+      db.prepare("DELETE FROM pickers WHERE NOT EXISTS(SELECT 1 FROM orders WHERE id=order_id AND status='picking')"),
       db.prepare('DELETE FROM sessions WHERE expires<?').bind(now),
       db.prepare('DELETE FROM hits WHERE t<?').bind(now - 864e5)]);
   }

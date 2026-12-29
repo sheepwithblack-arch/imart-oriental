@@ -1,5 +1,6 @@
 // Emails to customers: a plain text version (also shown in the staff app) and a simple design.
 // Email apps ignore most modern CSS, so the design is tables with inline styles and the reader's own fonts.
+import { orderNo } from './time.js';
 const gbp = p => '£' + (p / 100).toFixed(2);
 export const due = lines => lines.reduce((a, l) => a + (l.oos ? 0 : l.price * l.q), 0);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -9,7 +10,7 @@ const RED = '#d90a14', INK = '#1b1616', MUT = '#5f554f', LINE = '#e8dfd4';
 
 // origin: address of the shop, for the order link and the pictures. Without it the logo is written as text.
 export function letter(kind, o, lines, origin, holdDays) {
-  const zh = o.lang === 'zh', no = 'W' + o.id, t = (e, z) => zh ? z : e, total = gbp(due(lines));
+  const zh = o.lang === 'zh', no = orderNo(o), t = (e, z) => zh ? z : e, total = gbp(due(lines));
   const day = new Date(o.day + 'T12:00:00Z').toLocaleDateString(zh ? 'zh-CN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const here = lines.filter(l => !l.oos), gone = lines.filter(l => l.oos), when = `${day}${zh ? ' ' : ', '}${o.slot}`;
   const link = `${origin}/#order-${o.token}`, days = `${holdDays} more day${holdDays === 1 ? '' : 's'}`;
@@ -33,6 +34,7 @@ export function letter(kind, o, lines, origin, holdDays) {
   parts.push(`iMart Oriental\n${MAIL}`);
 
   /* Design */
+  const whole = s => esc(s).replace(no, `<span style="white-space:nowrap">${no}</span>`); // the order number stays on one line
   const font = zh ? "'PingFang SC','Microsoft YaHei','Noto Sans SC',Arial,sans-serif" : "Arial,'Helvetica Neue',Helvetica,sans-serif";
   const table = (inner, style = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${style}">${inner}</table>`;
   const p = (s, style) => `<p style="margin:0;${style}">${s}</p>`;
@@ -51,8 +53,8 @@ ${kind === 'received' ? table(`<tr><td align="center" bgcolor="${RED}" style="bo
 <div style="display:none;max-height:0;overflow:hidden">${esc(live ? `${when} · ${pay} ${total}` : note)}${'&#847; &zwnj; '.repeat(40)}</div>
 <!--[if mso]><table role="presentation" width="520" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
 ${table(`<tr><td style="padding:28px 20px 36px">${logo}
-<h1 style="margin:28px 0 6px;font-size:26px;line-height:1.25;font-weight:bold">${esc(subject)}</h1>
-${p(esc(note), '')}${body}
+<h1 style="margin:28px 0 6px;font-size:26px;line-height:1.25;font-weight:bold">${whole(subject)}</h1>
+${p(whole(note), '')}${body}
 ${p(`<a href="mailto:${MAIL}" style="color:${MUT}">${MAIL}</a>`, 'padding-top:32px;font-size:14px')}
 </td></tr>`, `max-width:520px;margin:0 auto;font-family:${font};font-size:16px;line-height:1.5;color:${INK}`)}
 <!--[if mso]></td></tr></table><![endif]-->

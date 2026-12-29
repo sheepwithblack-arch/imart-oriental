@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const gbp = p => '£' + (p / 100).toFixed(2), dm = d => `${+d.slice(8, 10)}/${+d.slice(5, 7)}`;
 const A = { me: null, setup: false, page: 'orders', tab: 'new', open: null, orders: null, products: null, q: '', settings: null, people: null, messages: null, err: '', busy: false, sure: '', push: '' };
-const WHY = { login: '用戶名稱或密碼不正確', code: '設定碼不正確', too_many: '嘗試太多次，請十五分鐘後再試', password: '密碼最少 10 個字', user: '用戶名稱用 2–30 個英文字母或數字', name: '請輸入姓名', taken: '這個用戶名稱已有人使用', done: '已經設定過，請直接登入', changed: '這張訂單剛由其他同事更新，已重新載入', not_picked: '仍有貨品未剔選', all_gone: '全部貨品都缺貨，請取消訂單', manager: '只有經理可以更改', price: '價錢不正確', maxOrder: '訂單上限不能低於最低消費', special: '特別日子的格式不正確', open: '營業時間不正確', network: '未能連線，請檢查網絡後再試', self: '不能刪除自己' };
+const WHY = { login: '用戶名稱或密碼不正確', code: '設定碼不正確', too_many: '嘗試太多次，請十五分鐘後再試', password: '密碼最少 10 個字', user: '用戶名稱用 2–30 個英文字母或數字', name: '請輸入姓名', taken: '這個用戶名稱已有人使用', done: '已經設定過，請直接登入', not_yours: '這張訂單由其他同事負責，請先按「由我接手」', changed: '這張訂單剛由其他同事更新，已重新載入', not_picked: '仍有貨品未剔選', all_gone: '全部貨品都缺貨，請取消訂單', manager: '只有經理可以更改', price: '價錢不正確', maxOrder: '訂單上限不能低於最低消費', special: '特別日子的格式不正確', open: '營業時間不正確', network: '未能連線，請檢查網絡後再試', self: '不能刪除自己' };
 async function api(path, body) {
   const r = await fetch('/api/staff/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}).catch(() => null);
   const d = await r?.json().catch(() => null);
@@ -20,6 +20,7 @@ const TABS = [['new', '新訂單'], ['picking', '揀貨中'], ['ready', '待取'
 const inTab = (o, t) => t === 'old' ? /done|cancelled|expired/.test(o.status) : o.status === t;
 const STATE = { done: '已取貨', cancelled: '已取消', expired: '逾時未取' };
 const count = o => o.lines.reduce((a, l) => a + l.q, 0);
+const who = o => o.mine ? '由你揀貨中' : `${esc(o.by)} 揀貨中`;
 const when = o => `${dm(o.day)} ${o.slot}`;
 function orders() {
   if (!A.orders) return '<div class="empty">載入中…</div>';
@@ -27,17 +28,17 @@ function orders() {
   if (o) return order(o);
   const L = A.orders.filter(x => inTab(x, A.tab));
   if (A.tab !== 'old') L.sort((a, b) => a.end < b.end ? -1 : a.end > b.end ? 1 : a.no - b.no);
-  return L.map(x => `<button class="card" data-open="${x.no}"><div class="row"><h2>W${x.no}</h2><span class="amt">${gbp(x.due)}</span></div><div>取貨 ${when(x)}</div><div class="mut">${esc(x.name) || '（資料已刪除）'} · ${count(x)} 件</div>${x.late ? '<span class="pill r">已過取貨時間</span>' : ''}${STATE[x.status] ? `<span class="pill">${STATE[x.status]}</span>` : ''}${x.status === 'picking' ? `<span class="pill">已揀 ${x.lines.filter(l => l.picked || l.oos).length}/${x.lines.length}</span>` : ''}</button>`).join('')
+  return L.map(x => `<button class="card" data-open="${x.no}"><div class="row"><h2>${x.ref}</h2><span class="amt">${gbp(x.due)}</span></div><div>取貨 ${when(x)}</div><div class="mut">${esc(x.name) || '（資料已刪除）'} · ${count(x)} 件</div>${x.late ? '<span class="pill r">已過取貨時間</span>' : ''}${STATE[x.status] ? `<span class="pill">${STATE[x.status]}</span>` : ''}${x.status === 'picking' ? `<span class="pill${x.mine ? ' me' : ' r'}">${who(x)}</span><span class="pill">已揀 ${x.lines.filter(l => l.picked || l.oos).length}/${x.lines.length}</span>` : ''}</button>`).join('')
     || `<div class="empty"><img src="/img/cart.png" alt="">${{ new: '暫時沒有新訂單', picking: '沒有揀貨中的訂單', ready: '沒有等待取貨的訂單', old: '未有紀錄' }[A.tab]}</div>`;
 }
 function order(o) {
-  const n = o.lines.filter(l => l.picked || l.oos).length, all = n === o.lines.length, allGone = o.lines.every(l => l.oos), pick = o.status === 'picking';
-  const line = l => `<div class="line${l.picked ? ' ok' : ''}${l.oos ? ' gone' : ''}">${l.img ? `<img src="/img/${esc(l.id)}.webp" alt="">` : '<span class="no">未有相</span>'}<div class="t"><b>${esc(l.zh)}</b><span>${esc(l.name)}<br>${esc(l.size)} · ${gbp(l.price)}</span>${pick ? `<br><button class="oos in${l.oos ? ' on' : ''}" data-oos="${l.i}" aria-pressed="${!!l.oos}">${l.oos ? '已標記缺貨' : '缺貨'}</button>` : ''}</div><span class="q">×${l.q}</span>${pick ? `<button class="tick${l.picked ? ' on' : ''}" data-pick="${l.i}" aria-pressed="${!!l.picked}" aria-label="已揀 ${esc(l.zh)}">${l.picked ? '✓' : ''}</button>` : l.oos ? '<span class="pill r">缺貨</span>' : ''}</div>`;
+  const n = o.lines.filter(l => l.picked || l.oos).length, all = n === o.lines.length, allGone = o.lines.every(l => l.oos), picking = o.status === 'picking', pick = picking && o.mine;
+  const line = l => `<div class="line${l.picked ? ' ok' : ''}${l.oos ? ' gone' : ''}">${l.img ? `<img src="/img/${esc(l.id)}.webp" alt="">` : '<span class="no">未有相</span>'}<div class="t"><b>${esc(l.zh)}</b><span>${esc(l.name)}<br>${esc(l.size)} · ${gbp(l.price)}</span>${pick ? `<br><button class="oos in${l.oos ? ' on' : ''}" data-oos="${l.i}" aria-pressed="${!!l.oos}">${l.oos ? '已標記缺貨' : '缺貨'}</button>` : ''}</div><span class="q">×${l.q}</span>${pick ? `<button class="tick${l.picked ? ' on' : ''}" data-pick="${l.i}" aria-pressed="${!!l.picked}" aria-label="已揀 ${esc(l.zh)}">${l.picked ? '✓' : ''}</button>` : l.oos ? '<span class="pill r">缺貨</span>' : picking && l.picked ? '<span class="pill">已揀</span>' : ''}</div>`;
   const cancel = `<button class="btn o" data-move="cancelled">${A.sure === 'cancelled' ? '再按一次確認取消，客人會收到電郵' : '取消訂單'}</button>`;
-  return `<div class="card"><div class="row"><h2>W${o.no}</h2><span class="amt">${gbp(o.due)}</span></div><div>取貨 ${when(o)}</div>${o.phone ? `<div>${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>` : ''}<span class="pill">到店付款</span>${o.late ? '<span class="pill r">已過取貨時間</span>' : ''}${STATE[o.status] ? `<span class="pill">${STATE[o.status]}</span>` : ''}${o.by && o.by !== 'customer' && o.by !== 'auto' ? `<span class="pill">${esc(o.by)}</span>` : ''}
-    ${pick ? `<div class="bar"><i style="width:${n / o.lines.length * 100}%"></i></div><div class="mut">已處理 ${n} / ${o.lines.length} 款</div>` : ''}</div>
+  return `<div class="card"><div class="row"><h2>${o.ref}</h2><span class="amt">${gbp(o.due)}</span></div><div>取貨 ${when(o)}</div>${o.phone ? `<div>${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>` : ''}<span class="pill">到店付款</span>${o.late ? '<span class="pill r">已過取貨時間</span>' : ''}${STATE[o.status] ? `<span class="pill">${STATE[o.status]}</span>` : ''}${picking ? `<span class="pill${o.mine ? ' me' : ' r'}">${who(o)}</span>` : o.by && o.by !== 'customer' && o.by !== 'auto' ? `<span class="pill">${esc(o.by)}</span>` : ''}
+    ${picking ? `<div class="bar"><i style="width:${n / o.lines.length * 100}%"></i></div><div class="mut">已處理 ${n} / ${o.lines.length} 款</div>` : ''}</div>
     <div class="card">${o.lines.map(line).join('')}</div>
-    ${o.status === 'new' ? `<button class="btn" data-move="picking">開始揀貨</button>${cancel}` : pick ? `<button class="btn" data-move="ready" ${all && !allGone ? '' : 'disabled'}>${allGone ? '全部缺貨，請取消訂單' : all ? '揀好了，通知客人' : '全部剔好後才可以完成'}</button>${cancel}` : o.status === 'ready' ? `<button class="btn" data-move="done">${A.sure === 'done' ? `再按一次確認已收 ${gbp(o.due)}` : `客人已付款取貨 ${gbp(o.due)}`}</button><p class="mut" style="text-align:center;margin:10px 0">先在銀豹照常收銀，再按這裡</p>${cancel}` : ''}`;
+    ${o.status === 'new' ? `<button class="btn" data-move="picking">開始揀貨</button>${cancel}` : pick ? `<button class="btn" data-move="ready" ${all && !allGone ? '' : 'disabled'}>${allGone ? '全部缺貨，請取消訂單' : all ? '揀好了，通知客人' : '全部剔好後才可以完成'}</button>${cancel}` : picking ? `<button class="btn" data-act="take">${A.sure === 'take' ? `再按一次確認，由你接替 ${esc(o.by)}` : '由我接手'}</button><p class="mut" style="text-align:center;margin:10px 0">接手後，由你剔選貨品，${esc(o.by)} 不能再更改這張訂單</p>` : o.status === 'ready' ? `<button class="btn" data-move="done">${A.sure === 'done' ? `再按一次確認已收 ${gbp(o.due)}` : `客人已付款取貨 ${gbp(o.due)}`}</button><p class="mut" style="text-align:center;margin:10px 0">先在銀豹照常收銀，再按這裡</p>${cancel}` : ''}`;
 }
 
 /* ─── Products ─── */
@@ -109,13 +110,19 @@ document.addEventListener('click', async e => {
     if (d.page) { A.page = d.page; A.open = null; A.sure = ''; draw(); scrollTo(0, 0); await load(); }
     else if (d.tab) { A.tab = d.tab; draw(); }
     else if (d.open) { A.open = +d.open; A.sure = ''; draw(); scrollTo(0, 0); }
-    else if (d.act === 'back') { A.open = null; draw(); }
+    else if (d.act === 'back') { A.open = null; A.sure = ''; draw(); }
     else if (d.act === 'reload') { await load(); toast('已更新'); }
     else if (d.pick || d.oos) {
       const l = o.lines.find(x => x.i === +(d.pick || d.oos)), was = { ...l };
       if (d.pick) { l.picked = l.picked ? 0 : 1; l.oos = 0; } else { l.oos = l.oos ? 0 : 1; l.picked = 0; }
       o.due = o.lines.reduce((a, x) => a + (x.oos ? 0 : x.price * x.q), 0); draw();
       try { await api(`orders/${o.no}/line`, { i: l.i, picked: !!l.picked, oos: !!l.oos }); } catch (x) { Object.assign(l, was); await load(true); throw x; }
+    }
+    else if (d.act === 'take') {
+      if (A.sure !== 'take') { A.sure = 'take'; return draw(); }
+      if (A.busy) return; A.busy = true; A.sure = '';
+      try { await api(`orders/${o.no}/take`, { updated: o.updated }); } finally { A.busy = false; await load(true); }
+      toast('已由你接手');
     }
     else if (d.move) {
       if ((d.move === 'cancelled' || d.move === 'done') && A.sure !== d.move) { A.sure = d.move; return draw(); }

@@ -23,3 +23,5 @@ export function days(s, now, n = 4) {
   for (let i = 0; out.length < n && i < 10; i++) { const day = addDays(today, i), slots = slotsFor(day, s, now); if (slots.length) out.push({ day, slots }); }
   return out;
 }
+// TUE-W1001: day of collection, store (W = West End), running number that never starts again
+export const orderNo = o => `${['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(o.day + 'T12:00:00Z').getUTCDay()]}-W${1000 + o.id}`;
