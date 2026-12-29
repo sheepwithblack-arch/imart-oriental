@@ -109,7 +109,9 @@ async function placeOrder(req, env, ctx, origin) {
     const n = await db.prepare(`SELECT COUNT(*) n FROM orders WHERE phone=? AND status IN ${OPEN}`).bind(phone).first('n');
     return fail(n >= s.maxOpen ? 'max_open' : 'slot_full', 409);
   }
-  ctx.waitUntil(Promise.all([email(env, 'received', o, o.lines, origin, s), pushAll(env)]));
+  // The hourly job has no web address of its own; its emails need one for the logo
+  const keep = env.DB.prepare("INSERT OR REPLACE INTO kv(k,v) VALUES('origin',?)").bind(origin).run();
+  ctx.waitUntil(Promise.all([keep, email(env, 'received', o, o.lines, origin, s), pushAll(env)]));
   return json(publicOrder(o), 201);
 }
 async function move(env, o, from, to, by, origin, ctx) {
@@ -304,7 +306,7 @@ export default {
     const db = env.DB; await setup(db);
     const s = await settings(db), now = Date.now(), cut = addDays(glasgow(now).day, -s.holdDays);
     const { results } = await db.prepare("SELECT * FROM orders WHERE status='ready' AND day<? LIMIT 8").bind(cut).all();
-    const origin = env.SITE_URL || '';
+    const origin = env.SITE_URL || await db.prepare("SELECT v FROM kv WHERE k='origin'").first('v') || '';
     for (const o of await withLines(db, results)) await move(env, o, 'ready', 'expired', 'auto', origin, ctx);
     const old = now - s.keepDays * 864e5;
     await db.batch([
