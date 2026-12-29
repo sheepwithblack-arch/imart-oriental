@@ -11,7 +11,7 @@ export function letter(kind, o, lines, link, holdDays) {
   const list = lines.filter(l => !l.oos).map(l => `${l.q} × ${zh ? l.zh : l.name}${l.size ? ' ' + l.size : ''}  ${gbp(l.price * l.q)}`).join('\n');
   const missing = gone.length ? '\n\n' + t('Sorry, these were out of stock, so you will not be charged for them:', '抱歉，以下商品缺货，不会收费：') + '\n' + gone.map(l => `${l.q} × ${zh ? l.zh : l.name}`).join('\n') : '';
   const pay = t(`To pay in store: ${gbp(due(lines))}`, `到店付款：${gbp(due(lines))}`), see = t(`See or cancel your order: ${link}`, `查看或取消订单：${link}`), hi = t(`Hi ${o.name},`, `${o.name}，你好：`);
-  const end = '\n\niMart Oriental\nhello@imartoriental.uk';
+  const end = '\n\niMart Oriental\norders@imartoriental.uk';
   const M = {
     received: [t(`We’ve got your order ${no}`, `已收到订单 ${no}`),
       `${t('Thank you for your order. Please wait for our “ready” email before you come.', '谢谢你的订单。请等收到“可以取货”的电邮后才前来。')}\n\n${t('Collect', '取货时间')}: ${nice(o, zh)}\n${STORE}\n\n${list}\n\n${pay}\n\n${see}`],
@@ -31,7 +31,7 @@ export async function email(env, kind, o, lines, origin, settings) {
     try {
       const r = await fetch('https://api.resend.com/emails', { method: 'POST',
         headers: { authorization: `Bearer ${env.RESEND_KEY}`, 'content-type': 'application/json', 'idempotency-key': `${o.token}-${kind}` },
-        body: JSON.stringify({ from: env.MAIL_FROM, to: [o.email], reply_to: 'hello@imartoriental.uk', subject, text: body }) });
+        body: JSON.stringify({ from: env.MAIL_FROM, to: [o.email], reply_to: 'orders@imartoriental.uk', subject, text: body }) });
       state = r.ok ? 'sent' : 'failed ' + r.status;
     } catch { state = 'failed'; }
   }
