@@ -1,4 +1,4 @@
-// Test catalogue: launch range for everyday Asian home cooking, with shelf prices. Offer prices are samples.
+// Test catalogue: launch range for everyday Asian home cooking, with shelf prices. Offers are in offers.js.
 // Department: id, English, Chinese, sub-departments
 const DEPTS=[
  ['instant','Instant noodles & soup','方便面与速食汤',['Korean noodles|韩式方便面','Thai & Indonesian noodles|泰国与印尼方便面','Japanese & Chinese noodles|日式与中式方便面','Cup & bowl noodles|杯面与碗面','Instant soup|速食汤']],
@@ -55,7 +55,7 @@ const PRODUCTS=[
 ["kimlan-low-sodium-soy-sauce","Kimlan Low Sodium Soy Sauce","金兰 减盐酱油","590ml",3.75,"sauces",0,"C",{"br":"Kimlan"}],
 ["kimlan-soy-paste","Kimlan Soy Paste","金兰 酱油膏","670g",3.25,"sauces",0,"C",{"br":"Kimlan"}],
 ["kimlan-soy-paste-spicy","Kimlan Soy Paste, Spicy","金兰 酱油膏 香辣","670g",3.49,"sauces",0,"C",{"br":"Kimlan"}],
-["kimlan-soy-sauce","Kimlan Soy Sauce","金兰 酱油","590ml",2.99,"sauces",0,"C",{"was":3.49,"br":"Kimlan"}],
+["kimlan-soy-sauce","Kimlan Soy Sauce","金兰 酱油","590ml",3.49,"sauces",0,"C",{"br":"Kimlan"}],
 ["mushroom-pork-balls","Mushroom Pork Balls","正点 香菇贡丸","360g",4.65,"frozen",4,"C",{"noimg":1}],
 ["amoy-gold-label-dark-soy-sauce","Amoy Gold Label Dark Soy Sauce","淘大 金标老抽","500ml",2.99,"sauces",0,"C",{"noimg":1,"br":"Amoy"}],
 ["amoy-gold-label-light-soy-sauce","Amoy Gold Label Light Soy Sauce","淘大 金标生抽","500ml",2.75,"sauces",0,"C",{"noimg":1,"br":"Amoy"}],
@@ -102,7 +102,7 @@ const PRODUCTS=[
 ["freshasia-milk-mantou-buns","Freshasia Milk Mantou Buns","香源 奶香小馒头","300g",2.49,"frozen",1,"C",{"noimg":1,"br":"Freshasia"}],
 ["freshasia-mini-hot-pot-you-tiao","Freshasia Mini Hot Pot You Tiao","香源 火锅涮煮小油条","200g",2.49,"frozen",1,"C",{"noimg":1,"also":"frozen6","br":"Freshasia"}],
 ["freshasia-pak-choi-mushroom-dumplings","Freshasia Pak Choi & Mushroom Dumplings","香源水饺 香菇青菜","450g",4.25,"frozen",0,"C",{"noimg":1,"br":"Freshasia"}],
-["freshasia-pork-chinese-leaf-dumplings","Freshasia Pork & Chinese Leaf Dumplings","香源水饺 猪肉白菜","410g",3.29,"frozen",0,"C",{"was":4.29,"noimg":1,"br":"Freshasia"}],
+["freshasia-pork-chinese-leaf-dumplings","Freshasia Pork & Chinese Leaf Dumplings","香源水饺 猪肉白菜","410g",4.29,"frozen",0,"C",{"noimg":1,"br":"Freshasia"}],
 ["freshasia-pork-chive-dumplings","Freshasia Pork & Chive Dumplings","香源水饺 猪肉韭菜","410g",4.29,"frozen",0,"C",{"noimg":1,"br":"Freshasia"}],
 ["freshasia-pork-pickled-cabbage-dumplings","Freshasia Pork & Pickled Cabbage Dumplings","香源水饺 猪肉酸菜","410g",4.29,"frozen",0,"C",{"noimg":1,"br":"Freshasia"}],
 ["freshasia-pork-sweetcorn-dumplings","Freshasia Pork & Sweetcorn Dumplings","香源水饺 猪肉玉米","400g",4.29,"frozen",0,"C",{"noimg":1,"br":"Freshasia"}],
@@ -150,7 +150,7 @@ const PRODUCTS=[
 ["haidilao-hot-pot-base-pepper-chicken-pork-tripe","Haidilao Hot Pot Base, Pepper Chicken & Pork Tripe","海底捞 胡椒猪肚鸡火锅底料","190g",2.59,"sauces",6,"C",{"noimg":1,"br":"Haidilao"}],
 ["haidilao-hot-pot-base-sichuan-spicy","Haidilao Hot Pot Base, Sichuan Spicy","海底捞 清油麻辣火锅底料","220g",2.65,"sauces",6,"C",{"noimg":1,"br":"Haidilao"}],
 ["haidilao-hot-pot-base-tom-yum","Haidilao Hot Pot Base, Tom Yum","海底捞 冬阴功火锅底料","200g",2.55,"sauces",6,"S",{"noimg":1,"br":"Haidilao"}],
-["haidilao-hot-pot-base-tomato","Haidilao Hot Pot Base, Tomato","海底捞 番茄火锅底料","200g",1.99,"sauces",6,"C",{"was":2.65,"noimg":1,"br":"Haidilao"}],
+["haidilao-hot-pot-base-tomato","Haidilao Hot Pot Base, Tomato","海底捞 番茄火锅底料","200g",2.65,"sauces",6,"C",{"noimg":1,"br":"Haidilao"}],
 ["haidilao-hot-pot-dipping-sauce-original","Haidilao Hot Pot Dipping Sauce, Original","海底捞 火锅蘸料 鲜香味","120g",0.99,"sauces",8,"C",{"noimg":1,"br":"Haidilao"}],
 ["haidilao-hot-pot-dipping-sauce-spicy","Haidilao Hot Pot Dipping Sauce, Spicy","海底捞 火锅蘸料 香辣味","120g",0.99,"sauces",8,"C",{"noimg":1,"br":"Haidilao"}],
 ["haidilao-hot-pot-tofu-skin","Haidilao Hot Pot Tofu Skin","海底捞 火锅豆皮","120g",1.55,"cupboard",2,"C",{"noimg":1,"also":"fresh0","br":"Haidilao"}],
@@ -263,7 +263,7 @@ const PRODUCTS=[
 ["mae-ploy-massaman-curry-paste","Mae Ploy Massaman Curry Paste","玛莎曼咖喱酱","400g",2.65,"sauces",5,"S",{"noimg":1,"br":"Mae Ploy"}],
 ["mae-ploy-panang-curry-paste","Mae Ploy Panang Curry Paste","帕能咖喱酱","400g",2.65,"sauces",5,"S",{"noimg":1,"br":"Mae Ploy"}],
 ["mae-ploy-sweet-chilli-sauce","Mae Ploy Sweet Chilli Sauce","泰式甜辣椒酱","730ml",2.89,"sauces",8,"S",{"noimg":1,"br":"Mae Ploy"}],
-["mae-ploy-thai-green-curry-paste","Mae Ploy Thai Green Curry Paste","泰式绿咖喱","400g",2.29,"sauces",5,"S",{"was":2.65,"noimg":1,"br":"Mae Ploy"}],
+["mae-ploy-thai-green-curry-paste","Mae Ploy Thai Green Curry Paste","泰式绿咖喱","400g",2.65,"sauces",5,"S",{"noimg":1,"br":"Mae Ploy"}],
 ["mae-ploy-thai-red-curry-paste","Mae Ploy Thai Red Curry Paste","泰式红咖喱","400g",2.65,"sauces",5,"S",{"noimg":1,"br":"Mae Ploy"}],
 ["mae-ploy-thai-yellow-curry-paste","Mae Ploy Thai Yellow Curry Paste","泰式黄咖喱","400g",2.65,"sauces",5,"S",{"noimg":1,"br":"Mae Ploy"}],
 ["mae-ploy-tom-yum-paste","Mae Ploy Tom Yum Paste","泰式冬阴功酱","400g",2.65,"sauces",6,"S",{"noimg":1,"also":"sauces5","br":"Mae Ploy"}],

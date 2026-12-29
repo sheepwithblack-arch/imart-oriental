@@ -3,6 +3,7 @@
 import catalogue from './catalogue.json';
 import { SCHEMA, DEFAULTS } from './schema.js';
 import { glasgow, addDays, days, slotsFor } from './time.js';
+import { priceOn } from './price.js';
 import { random, hmac, same, passwordHash, cookie, setCookie, limited, sha } from './security.js';
 import { email, pushAll, pushKeys, okEndpoint, due, overdue } from './notify.js';
 
@@ -19,9 +20,9 @@ async function settings(db) {
 }
 async function prices(db) {
   const { results } = await db.prepare('SELECT product,price,oos FROM overrides').all();
-  return Object.fromEntries(results.filter(r => catalogue[r.product]).map(r => [r.product, { pence: r.price ?? catalogue[r.product].pence, oos: !!r.oos }]));
+  return Object.fromEntries(results.filter(r => catalogue[r.product]).map(r => [r.product, { price: r.price, oos: !!r.oos }]));
 }
-const priceOf = (id, over) => over[id] || { pence: catalogue[id].pence, oos: !!catalogue[id].oos };
+const priceOf = (id, over, day) => priceOn(catalogue[id], over[id], day);
 async function withLines(db, orders) {
   if (!orders.length) return [];
   const by = Object.fromEntries(orders.map(o => [o.id, []]));
@@ -35,11 +36,12 @@ async function withLines(db, orders) {
 
 /* ─── Customers ─── */
 async function shopInfo(env) {
-  const [s, over] = await Promise.all([settings(env.DB), prices(env.DB)]);
+  const [s, over] = await Promise.all([settings(env.DB), prices(env.DB)]), today = glasgow().day;
   const D = days(s, Date.now());
   const { results } = D.length ? await env.DB.prepare(`SELECT day,slot,COUNT(*) n FROM orders WHERE day>=? AND status NOT IN ('cancelled','expired') GROUP BY day,slot`).bind(D[0].day).all() : { results: [] };
   const used = Object.fromEntries(results.map(r => [r.day + r.slot, r.n]));
-  return json({ paused: s.paused, collectMin: s.collectMin, maxOrder: s.maxOrder, leadHours: s.leadHours, holdDays: s.holdDays, keepDays: s.keepDays, open: s.open, over,
+  return json({ paused: s.paused, collectMin: s.collectMin, maxOrder: s.maxOrder, leadHours: s.leadHours, holdDays: s.holdDays, keepDays: s.keepDays, open: s.open,
+    over: Object.fromEntries(Object.keys(catalogue).filter(id => over[id] || catalogue[id].offer).map(id => [id, priceOf(id, over, today)])),
     days: D.map(d => ({ day: d.day, slots: d.slots.filter(x => (used[d.day + x.slot] || 0) < s.slotCap).map(x => x.slot) })).filter(d => d.slots.length) });
 }
 const publicOrder = o => ({ no: 'W' + o.id, token: o.token, status: o.status, day: o.day, slot: o.slot, pay: o.pay, due: due(o.lines),
@@ -73,7 +75,7 @@ async function placeOrder(req, env, ctx, origin) {
   for (const x of b.items) {
     const id = String(x?.id), q = x?.q;
     if (!Object.hasOwn(catalogue, id) || seen.has(id) || !Number.isInteger(q) || q < 1 || q > 99) return fail('basket');
-    seen.add(id); items.push({ id, q, ...priceOf(id, over) });
+    seen.add(id); items.push({ id, q, ...priceOf(id, over, glasgow(now).day) });
   }
   const gone = items.filter(x => x.oos).map(x => x.id);
   if (gone.length) return json({ error: 'oos', ids: gone }, 409);
@@ -198,12 +200,12 @@ async function staffApi(req, env, ctx, path, origin) {
     return await move(env, o, b.from, b.to, me.name, origin, ctx) ? json({ ok: true }) : fail('changed', 409);
   }
   if (path === 'products') {
-    if (!post) { const over = await prices(db); return json(Object.entries(catalogue).map(([id, p]) => ({ id, name: p.name, zh: p.zh, size: p.size, img: p.img, base: p.pence, ...priceOf(id, over) }))); }
+    if (!post) { const over = await prices(db); return json(Object.entries(catalogue).map(([id, p]) => ({ id, name: p.name, zh: p.zh, size: p.size, img: p.img, base: p.pence, ...priceOf(id, over, glasgow().day), to: p.offer?.to }))); }
     if (!Object.hasOwn(catalogue, String(b.id))) return fail('bad_request');
-    const cur = priceOf(b.id, await prices(db)), pence = b.pence ?? cur.pence;
+    const cur = priceOf(b.id, await prices(db)), pence = b.pence ?? cur.shelf; // staff change the shelf price, never the offer
     if (!Number.isInteger(pence) || pence < 1 || pence > 50000) return fail('price');
-    if (pence !== cur.pence && !boss) return fail('manager', 403);
-    await db.prepare('INSERT OR REPLACE INTO overrides(product,price,oos,by_staff,updated) VALUES(?,?,?,?,?)').bind(b.id, pence, (b.oos ?? cur.oos) ? 1 : 0, me.name, Date.now()).run();
+    if (pence !== cur.shelf && !boss) return fail('manager', 403);
+    await db.prepare('INSERT OR REPLACE INTO overrides(product,price,oos,by_staff,updated) VALUES(?,?,?,?,?)').bind(b.id, pence === catalogue[b.id].pence ? null : pence, (b.oos ?? cur.oos) ? 1 : 0, me.name, Date.now()).run();
     return json({ ok: true });
   }
   if (path === 'messages') return json((await db.prepare('SELECT id,order_id,kind,subject,body,state,created FROM messages ORDER BY id DESC LIMIT 40').all()).results);

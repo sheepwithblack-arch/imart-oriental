@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { priceOn } from '../src/price.js';
 const root = path.resolve(import.meta.dirname, '..'), state = fs.mkdtempSync(path.join(os.tmpdir(), 'imart-')), PORT = 8799, B = `http://localhost:${PORT}`;
 const wr = path.join(root, 'node_modules/.bin/wrangler');
 const srv = spawn(wr, ['dev', '--port', PORT, '--persist-to', state, '--test-scheduled', '--var', 'SITE_PASSWORD:test-site-pass', '--var', 'SETUP_CODE:test-setup-code-1'], { cwd: root, detached: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } });
@@ -14,8 +15,12 @@ const jar = () => { const c = {}; return async (p, body, h = {}) => {
   for (const s of r.headers.getSetCookie()) { const [k, v] = s.split(';')[0].split('='); c[k] = v; }
   const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; } return { s: r.status, d, h: r.headers };
 }; };
-let n = 0; const ok = (name, c) => { assert.ok(c, name); n++; console.log('✓', name); };
+let n = 0, dealInfo; const ok = (name, c) => { assert.ok(c, name); n++; console.log('✓', name); };
 try {
+  const deal = { pence: 465, offer: { pence: 350, from: '2026-12-22', to: '2027-01-10' } }, on = (day, over) => priceOn(deal, over, day).pence;
+  ok('dated offer runs from its first to its last day only', on('2026-12-21') === 465 && on('2026-12-22') === 350 && on('2027-01-10') === 350 && on('2027-01-11') === 465);
+  ok('offer without an end date keeps running', priceOn({ pence: 465, offer: { pence: 375 } }, undefined, '2030-01-01').pence === 375);
+  ok('offer never raises a price, and out of stock still counts', on('2027-01-01', { price: 300, oos: false }) === 300 && priceOn(deal, { price: null, oos: true }, '2027-01-01').oos);
   for (let i = 0; i < 120; i++) { try { await fetch(B); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
   const c = jar(), boss = jar(), emp = jar(), out = jar();
   let r = await out('/'); ok('hidden: password page, not indexed', r.s === 401 && r.h.get('x-robots-tag').includes('noindex') && !r.d.includes('shop.js'));
@@ -24,7 +29,7 @@ try {
   await c('/gate', new URLSearchParams({ password: 'test-site-pass' })); ok('right password opens the shop', (await c('/')).d.includes('live.js'));
   const shop = (await c('/api/shop')).d, cat = JSON.parse(fs.readFileSync(path.join(root, 'src/catalogue.json')));
   ok('collection times offered', shop.days.length > 1 && shop.days[0].slots.length);
-  const ids = Object.keys(cat), day = shop.days[1].day, slot = shop.days[1].slots[0];
+  const ids = Object.keys(cat).filter(k => !cat[k].offer), day = shop.days[1].day, slot = shop.days[1].slots[0];
   const make = (o = {}) => { const items = o.items || [{ id: ids[0], q: 3 }, { id: ids[1], q: 4 }]; return { items, total: items.reduce((a, x) => a + (cat[x.id]?.pence || 0) * x.q, 0), day, slot, name: 'Test Person', phone: '07700 900001', email: 'test@example.com', agree: true, lang: 'en', idem: crypto.randomUUID(), ...o }; };
   const bad = async (name, o, code) => { const x = await c('/api/orders', make(o)); ok(`refused: ${name}`, x.d.error === code); };
   await bad('changed total', { total: 1 }, 'price_changed'); await bad('below minimum', { items: [{ id: ids[0], q: 1 }] }, 'min');
@@ -34,6 +39,16 @@ try {
   const first = make(), two = await Promise.all([c('/api/orders', first), c('/api/orders', first)]);
   ok('double tap makes one order', two.every(x => x.s < 300) && two[0].d.no === two[1].d.no); const o1 = two[0].d;
   ok('order page needs its secret link', (await c('/api/orders/' + 'a'.repeat(32))).s === 404 && (await c('/api/orders/' + o1.token)).d.status === 'new');
+  // Offers: list, order, out of stock, email
+  const deals = Object.keys(cat).filter(k => cat[k].offer && !cat[k].offer.to && !cat[k].offer.from), dealId = deals[0];
+  if (dealId) {
+    const P = cat[dealId], off = P.offer.pence, n = Math.ceil(2000 / off), items = [{ id: dealId, q: n }], ph = '07700900050';
+    ok('shop shows the offer price', shop.over[dealId].pence === off && shop.over[dealId].offer);
+    ok('shelf price refused while the offer runs', (await c('/api/orders', make({ items, phone: ph }))).d.error === 'price_changed');
+    const x = (await c('/api/orders', make({ items, total: off * n, phone: ph }))).d;
+    ok('order is charged at the offer price', x.due === off * n && x.lines[0].price === off);
+    dealInfo = { dealId, off, n, ph, no: x.no };
+  }
   // Staff
   ok('staff orders need sign-in', (await out('/api/staff/orders')).s === 401);
   ok('setup needs the code', (await boss('/api/staff/setup', { code: 'x', user: 'boss', name: 'Boss', password: 'long-password-1' })).s === 403);
@@ -42,6 +57,13 @@ try {
   await boss('/api/staff/people', { user: 'amy', name: 'Amy', password: 'long-password-2', role: 'staff' });
   ok('colleague signs in', (await emp('/api/staff/login', { user: 'amy', password: 'long-password-2' })).s === 200 && (await out('/api/staff/login', { user: 'amy', password: 'wrong-password' })).s === 403);
   ok('colleague cannot change prices, rules or people', (await emp('/api/staff/products', { id: ids[0], pence: 1 })).s === 403 && (await emp('/api/staff/settings', { collectMin: 0 })).s === 403 && (await emp('/api/staff/people')).s === 403);
+  if (dealId) {
+    const D = dealInfo, find = async () => (await boss('/api/staff/products')).d.find(p => p.id === dealId);
+    await emp('/api/staff/products', { id: dealId, oos: true }); await emp('/api/staff/products', { id: dealId, oos: false });
+    const p = await find(); ok('marking stock leaves offer and shelf price alone', p.pence === D.off && p.shelf === cat[dealId].pence && !p.oos);
+    await new Promise(r => setTimeout(r, 300)); const m = (await boss('/api/staff/messages')).d.find(m => m.subject.includes(D.no));
+    ok('email shows the offer total', m.body.includes('To pay in store: £' + (D.off * D.n / 100).toFixed(2)));
+  }
   const no = +o1.no.slice(1), mv = (w, from, to, x = no) => w(`/api/staff/orders/${x}/move`, { from, to });
   ok('start picking', (await mv(emp, 'new', 'picking')).s === 200); ok('two colleagues cannot start the same order', (await mv(boss, 'new', 'picking')).s === 409);
   ok('customer cannot cancel once picking starts', (await c(`/api/orders/${o1.token}/cancel`, {})).d.error === 'started');

@@ -43,9 +43,9 @@ function order(o) {
 /* ─── Products ─── */
 function products() {
   if (!A.products) return '<div class="empty">載入中…</div>';
-  const q = A.q.trim().toLowerCase(), words = q.split(/\s+/), L = A.products.filter(p => q ? words.every(w => (p.name + ' ' + p.zh + ' ' + p.size).toLowerCase().includes(w)) : p.oos || p.pence !== p.base);
-  return `<input id="q" type="search" placeholder="搜尋貨品，例如 miso、年糕" aria-label="搜尋貨品" value="${esc(A.q)}"><p class="mut" style="margin:12px 2px">${q ? `找到 ${L.length} 款` : `已標記缺貨或改價的貨品：${L.length} 款`}</p>
-    ${L.length ? `<div class="card">${L.slice(0, 40).map(p => `<div class="line${p.oos ? ' gone' : ''}">${p.img ? `<img src="/img/${esc(p.id)}.webp" alt="" loading="lazy">` : '<span class="no">未有相</span>'}<div class="t"><b>${esc(p.zh)}</b><span>${esc(p.name)} · ${esc(p.size)}</span><br>${A.me.role === 'manager' ? `<button class="lk" data-price="${esc(p.id)}">${gbp(p.pence)} 改價</button>` : gbp(p.pence)}</div><button class="oos${p.oos ? ' on' : ''}" data-stock="${esc(p.id)}">${p.oos ? '恢復有貨' : '標記缺貨'}</button></div>`).join('')}</div>${L.length > 40 ? '<p class="mut">只顯示首 40 款，請輸入更多字。</p>' : ''}` : ''}`;
+  const q = A.q.trim().toLowerCase(), words = q.split(/\s+/), L = A.products.filter(p => q ? words.every(w => (p.name + ' ' + p.zh + ' ' + p.size).toLowerCase().includes(w)) : p.oos || p.offer || p.shelf !== p.base);
+  return `<input id="q" type="search" placeholder="搜尋貨品，例如 miso、年糕" aria-label="搜尋貨品" value="${esc(A.q)}"><p class="mut" style="margin:12px 2px">${q ? `找到 ${L.length} 款` : `優惠中、缺貨或已改價的貨品：${L.length} 款`}</p>
+    ${L.length ? `<div class="card">${L.slice(0, 40).map(p => `<div class="line${p.oos ? ' gone' : ''}">${p.img ? `<img src="/img/${esc(p.id)}.webp" alt="" loading="lazy">` : '<span class="no">未有相</span>'}<div class="t"><b>${esc(p.zh)}</b><span>${esc(p.name)} · ${esc(p.size)}</span><br>${A.me.role === 'manager' ? `<button class="lk" data-price="${esc(p.id)}">${gbp(p.shelf)} 改${p.offer ? '原' : ''}價</button>` : gbp(p.shelf)}${p.offer ? ` <span class="pill r">優惠 ${gbp(p.pence)}${p.to ? ' 至 ' + dm(p.to) : ''}</span>` : ''}</div><button class="oos${p.oos ? ' on' : ''}" data-stock="${esc(p.id)}">${p.oos ? '恢復有貨' : '標記缺貨'}</button></div>`).join('')}</div>${L.length > 40 ? '<p class="mut">只顯示首 40 款，請輸入更多字。</p>' : ''}` : ''}`;
 }
 
 /* ─── Settings ─── */
@@ -125,7 +125,7 @@ document.addEventListener('click', async e => {
       draw(); scrollTo(0, 0); toast({ picking: '開始揀貨', ready: '已備好，已建立取貨通知', done: '完成', cancelled: '訂單已取消' }[d.move]);
     }
     else if (d.stock) { const p = A.products.find(x => x.id === d.stock); await api('products', { id: p.id, oos: !p.oos }); p.oos = !p.oos; draw(); toast(p.oos ? '已標記缺貨，網店已更新' : '已恢復有貨'); }
-    else if (d.price) { const p = A.products.find(x => x.id === d.price); b.outerHTML = `<form class="pf" data-id="${esc(p.id)}" style="display:flex;gap:8px;margin-top:6px"><input name="v" inputmode="decimal" aria-label="新價錢" value="${(p.pence / 100).toFixed(2)}" style="width:96px"><button class="btn" style="width:auto;min-height:50px;white-space:nowrap;padding:0 16px;flex:none">儲存</button></form>`; $('.pf input').select(); }
+    else if (d.price) { const p = A.products.find(x => x.id === d.price); b.outerHTML = `<form class="pf" data-id="${esc(p.id)}" style="display:flex;gap:8px;margin-top:6px"><input name="v" inputmode="decimal" aria-label="新價錢" value="${(p.shelf / 100).toFixed(2)}" style="width:96px"><button class="btn" style="width:auto;min-height:50px;white-space:nowrap;padding:0 16px;flex:none">儲存</button></form>`; $('.pf input').select(); }
     else if (d.del) { if (A.sure !== 'del-' + d.del) { A.sure = 'del-' + d.del; return draw(); } A.sure = ''; await api('people', { user: d.del, remove: true }); await load(); }
     else if (d.act === 'push') await pushOn();
     else if (d.act === 'pushtest') { const r = await api('push/test', {}); toast(r.sent ? '已發送，請留意手機' : '未能發送，請關閉通知後再開啟'); }
@@ -145,7 +145,7 @@ document.addEventListener('submit', async e => {
       catch (x) { A.err = why(x); A.busy = false; $('.err')?.remove(); f.querySelector('.btn').insertAdjacentHTML('beforebegin', `<div class="err" role="alert">${A.err}</div>`); }
       A.busy = false;
     } else if (f.id === 'add') { await api('people', v); toast('已新增'); await load(); }
-    else if (f.className === 'pf') { const p = A.products.find(x => x.id === f.dataset.id), pence = Math.round(parseFloat(v.v) * 100); await api('products', { id: p.id, pence }); p.pence = pence; draw(); toast('已改價，網店已更新'); }
+    else if (f.className === 'pf') { const p = A.products.find(x => x.id === f.dataset.id), pence = Math.round(parseFloat(v.v) * 100); await api('products', { id: p.id, pence }); await load(); toast('已改價，網店已更新'); }
     else if (f.id === 'rules') {
       const n = k => { const x = Number(v[k]); if (v[k].trim() === '' || !Number.isFinite(x)) throw new Error('open'); return x; }, special = {};
       for (const l of v.special.split('\n').map(x => x.trim()).filter(Boolean)) { const m = l.match(/^(\d{4}-\d\d-\d\d)\s+(?:(\d{1,2})\s*-\s*(\d{1,2})|休息)$/); if (!m) throw new Error('special'); special[m[1]] = m[2] ? [+m[2], +m[3]] : null; }

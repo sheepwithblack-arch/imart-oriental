@@ -15,4 +15,4 @@ Secrets, typed into Cloudflare and never saved here:
 | `RESEND_KEY`, `MAIL_FROM` | Optional. Without them emails are only shown in the staff app |
 | `PUBLIC_SHOP` | Set to `yes` on opening day to remove the password page |
 
-Prices come from `shop/products.js` plus any change made in the staff app. Never commit sales figures: this repository is public.
+Prices come from `shop/products.js` plus any change made in the staff app. In-store offers are in `shop/offers.js`: a dated offer starts and stops by itself (Glasgow time), and a customer keeps the price shown when they ordered. Never commit sales figures: this repository is public.

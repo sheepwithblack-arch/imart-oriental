@@ -17,10 +17,17 @@ fs.writeFileSync(html, page);
 fs.writeFileSync(path.join(out, 'live.js'), 'window.IMART_LIVE=true;\n');
 
 const products = new Function(fs.readFileSync(path.join(shop, 'products.js'), 'utf8') + ';return PRODUCTS')();
+const offers = new Function(fs.readFileSync(path.join(shop, 'offers.js'), 'utf8') + ';return OFFERS')();
 const list = {};
 for (const p of products) {
   if (list[p.id] || !(p.price > 0)) throw new Error('Bad product: ' + p.id);
   list[p.id] = { name: p.name, zh: p.zh, size: p.size || '', pence: Math.round(p.price * 100), img: p.noimg ? 0 : 1, ...(p.oos ? { oos: 1 } : {}) };
 }
+const DAY = /^20\d\d-\d\d-\d\d$/;
+for (const o of offers) {
+  const p = list[o.id], pence = Math.round(o.price * 100);
+  if (!p || p.offer || !(pence > 0 && pence < p.pence) || [o.from, o.to].some(d => d !== undefined && !DAY.test(d)) || o.from > o.to) throw new Error('Bad offer: ' + o.id);
+  p.offer = { pence, from: o.from, to: o.to, ...(o.was ? { was: 1 } : {}) };
+}
 fs.writeFileSync(path.join(here, 'src/catalogue.json'), JSON.stringify(list));
-console.log(`Built: ${products.length} products`);
+console.log(`Built: ${products.length} products, ${offers.length} offers`);

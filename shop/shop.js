@@ -40,7 +40,7 @@ const ICON={cart:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy=
 const cut=(id,alt='',cls='')=>`<img class="${cls}" src="img/${id}.webp" alt="${esc(alt)}" width="640" height="640">`;
 const pic=(p,big)=>p&&!p.noimg?`<span class="im"><img src="img/${p.id}.webp" alt="${esc(nm(p))}" ${big?'':'loading="lazy"'} width="640" height="640"></span>`:`<span class="im none"><span lang="zh-Hans">${esc((p?.zh||'').split(' ').slice(0,3).join(' '))}</span><small>${t('Photo coming soon','相片准备中')}</small></span>`;
 const bub=p=>p.tag==='new'?`<span class="bub">${t('NEW!','新品!')}</span>`:p.tag==='back'?`<span class="bub back">${t('IT’S BACK!','回归!')}</span>`:'';
-const price=(p,u)=>`<div class="pr${p.was?' of':''}"><b>${p.was?`<span class="vh">${t('Offer price','优惠价')} </span>`:''}${gbp(p.price)}</b>${p.was?`<s><span class="vh">${t('Was','原价')} </span>${gbp(p.was)}</s>`:''}${u&&unit(p)?`<span class="pu">${unit(p)}</span>`:''}</div>`;
+const price=(p,u)=>`<div class="pr${p.offer?' of':''}"><b>${p.offer?`<span class="vh">${t('Offer price','优惠价')} </span>`:''}${gbp(p.price)}</b>${p.was?`<s><span class="vh">${t('Was','原价')} </span>${gbp(p.was)}</s>`:''}${u&&unit(p)?`<span class="pu">${unit(p)}</span>`:''}</div>`;
 function qty(p,cls=''){
   if(p.oos)return `<button class="add no" disabled>${t('Out of stock','暂时缺货')}</button>`;
   const n=cart[p.id];
@@ -53,7 +53,7 @@ const navLinks=()=>`<a href="#dishes">${t('Shop by dish','按料理选购')}</a>
 
 function shell(main){
   const T=totals();
-  return `${LIVE?'':`<div class="test"><div class="w"><span>測試版：貨品和原價來自銀豹，優惠價只作示範，不會收款</span><button data-act="toggleDel">送貨功能：${cfg.delivery?'已顯示（按此隱藏）':'已隱藏（按此預覽）'}</button><a href="#staff">店員後台</a></div></div>`}
+  return `${LIVE?'':`<div class="test"><div class="w"><span>測試版：貨品和原價來自銀豹，優惠跟店內一樣，不會收款</span><button data-act="toggleDel">送貨功能：${cfg.delivery?'已顯示（按此隱藏）':'已隱藏（按此預覽）'}</button><a href="#staff">店員後台</a></div></div>`}
   <div class="serv"><div class="w"><span>${cfg.delivery?t(`Free Click &amp; Collect in the West End, or delivery to ${zones()}`,`格大店免费自取，或送货到 ${zones()}`):t('Free Click &amp; Collect from iMart West End, 53 Crow Road, G11 7SH','到 iMart 格大店免费自取：53 Crow Road, G11 7SH')}</span></div></div>
   <header class="hdr"><div class="w"><button class="menu" data-act="menu" aria-label="${t('Menu','目录')}">${ICON.menu}</button><a class="logo" href="#home" aria-label="iMart Oriental, ${t('shop home','主页')}"><img src="img/logo-red.svg" alt="iMart Oriental" width="278" height="140"></a>
   <form class="srch" role="search"><input id="q" type="search" value="${esc(S.q)}" placeholder="${t('Search sushi, hot pot, 火锅','搜索：火锅、寿司、noodles')}" aria-label="${t('Search products','搜索商品')}" autocomplete="off"><button aria-label="${t('Search','搜索')}">${ICON.find}</button></form>
@@ -159,6 +159,8 @@ function days(){
   return out;
 }
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
+// The order server works out offers itself; this is for the demo
+if(!LIVE)for(const o of OFFERS){const p=byId[o.id],d=today();if(p&&o.price<p.price&&!(d<o.from)&&!(d>o.to)){if(o.was)p.was=p.price;p.offer=true;p.price=o.price}}
 function dayName(k,long){const n=(Date.parse(k)-Date.parse(today()))/864e5;return !long&&n===0?t('Today','今天'):!long&&n===1?t('Tomorrow','明天'):new Date(k+'T12:00:00Z').toLocaleDateString(S.zh?'zh-CN':'en-GB',{weekday:long?'long':'short',day:'numeric',month:long?'long':'short',timeZone:'UTC'})}
 const pcMsg=()=>{const v=S.form.pc;if(!v)return '';const o=outward(v);return !o?`<div class="bad">${t('Enter a full postcode, like G11 7SH.','请输入完整邮编，例如 G11 7SH。')}</div>`:cfg.zones.includes(o)?`<div class="ok">${t('Good news, we deliver to','可以送货到')} ${o}.</div>`:`<div class="bad">${t(`Sorry, we don’t deliver to ${o} yet. You can still collect in store.`,`抱歉，暂时未能送货到 ${o}，你可以选择到店自取。`)}</div>`};
 const fld=(id,l,a)=>`<label class="lbl" for="${id}">${l}</label><input id="${id}" data-f="${id}" value="${esc(S.form[id])}" ${a}>`;
@@ -198,7 +200,7 @@ async function api(path,body){
 async function loadShop(){ // prices, stock, opening hours and free collection times
   const d=await api('shop');
   S.days=d.days;S.paused=d.paused;S.info=d;Object.assign(cfg,{delivery:false,collectMin:d.collectMin/100,leadHours:d.leadHours});OPEN.splice(0,2,...d.open);
-  for(const p of PRODUCTS){p.shelf??=p.price;const o=d.over[p.id];p.price=o?o.pence/100:p.shelf;p.oos=!!o?.oos;if(p.was<=p.price)delete p.was}
+  for(const p of PRODUCTS){p.shelf??=p.price;const o=d.over[p.id];p.price=o?o.pence/100:p.shelf;p.oos=!!o?.oos;p.offer=!!o?.offer;p.was=o?.was/100||0}
 }
 async function place(){
   if(S.busy)return;S.err=validate();if(S.err.length)return render();
@@ -269,7 +271,7 @@ function view(h){
   else if(m=h.match(/^dish-(.+)/)){const d=DISHES.find(x=>x[0]===m[1]);if(d)main=dishPage(d)}
   else if(m=h.match(/^p-(.+)/)){if(byId[m[1]])main=product(byId[m[1]])}
   else if(h==='dishes')main=dishTiles();
-  else if(h==='offers')main=list(t('This week’s offers','本周优惠'),[[t('Offers','优惠')]],PRODUCTS.filter(p=>p.was));
+  else if(h==='offers')main=list(t('This week’s offers','本周优惠'),[[t('Offers','优惠')]],PRODUCTS.filter(p=>p.offer));
   else if(h==='search')main=list(t(`Results for “${esc(S.q)}”`,`“${esc(S.q)}”的搜索结果`),[[t('Search','搜索')]],search(S.q));
   else if(h==='basket')main=basket();else if(h==='checkout')main=checkout();else if(h==='done')main=done();else if(h==='stores')main=stores();else if(h==='contact')main=contact();else if(LEGAL[h])main=legal(h);
   else if(LIVE&&(m=h.match(/^order-([\w-]+)$/)))main=orderPage(m[1]);
