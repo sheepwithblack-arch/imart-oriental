@@ -1,4 +1,4 @@
-// Terms and privacy policy. DRAFT until Chung Ha approves the text. Company details: Companies House, checked 2026-12-31.
+// Terms and privacy policy. Text approved by Chung Ha 2026-12-31. Company details: Companies House, checked 2026-12-31.
 const CO='TYG Trading Ltd', CONO='SC613560', COAD='53 Crow Road, Glasgow, Scotland, G11 7SH';
 const MAIL='<a href="mailto:hello@imartoriental.uk">hello@imartoriental.uk</a>';
 const LEGAL={
@@ -38,5 +38,5 @@ privacy:[['Privacy','隐私政策'],(c)=>[
 <h2>你的权利</h2><p>你可以要求查阅、更正、删除或转移资料，或要求限制或停止使用。请电邮我们，我们会在一个月内回复。如不满意我们处理资料的方式，请电邮投诉，我们会在 30 天内确认收到，跟进后告诉你结果。你也可以向英国信息专员办公室（ICO）投诉：<a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>。</p>`]]};
 function legal(k){
   const [h,f]=LEGAL[k],i=S.info||{},hold=i.holdDays??1,body=f({min:gbp(cfg.collectMin),hold:t(`${hold} day${hold===1?'':'s'}`,`${hold} 天`),keep:i.keepDays||90});
-  return `<div class="w legal">${crumb([[t(...h)]])}<div class="lh"><h1>${t(...h)}</h1></div><p class="small">草稿：待 iMart 审阅。</p>${S.zh?body[1]:body[0]}</div>`;
+  return `<div class="w legal">${crumb([[t(...h)]])}<div class="lh"><h1>${t(...h)}</h1></div>${S.zh?body[1]:body[0]}</div>`;
 }
