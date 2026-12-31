@@ -125,12 +125,18 @@ function dishPage(d){
   <div class="chips">${d[4].map((g,i)=>`<button class="chip" data-jump="g${i}">${t(g[0],g[1])}</button>`).join('')}</div>
   ${d[4].map((g,i)=>`<section class="grp" id="g${i}"><h2>${t(g[0],g[1])}</h2><div class="grid">${g[2].map(x=>card(byId[x])).join('')}</div></section>`).join('')}</div>`;
 }
+// Ingredients and allergens from the pack (labels.js). The ingredient list stays in the pack's English in both languages
+function labelInfo(p){
+  const l=LABELS[p.id];if(!l)return `<p>${t('We are still adding this from the pack label. Please ask us before you order if you have an allergy.','我们正在按包装标签补上资料。如有过敏，请在下单前先向我们查询。')}</p>`;
+  const list=a=>a.map(x=>t(...ALLERGENS[x].split('|'))).join(S.zh?'、':', ');
+  return `<p><b>${t('Contains','含有')}</b>: ${list(l.has)}</p>${l.may.length?`<p><b>${t('May contain','可能含有')}</b>: ${list(l.may)}</p>`:''}<p lang="en"><b>${t('Ingredients','成分')}</b>: ${esc(l.ing).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p><p class="small">${t('Recipes can change. Always read the label on the pack.','配方可能更改，食用前请务必查看包装标签。')}</p>`;
+}
 function product(p){
   const d=DEPTS.find(x=>x[0]===p.dept), rel=PRODUCTS.filter(x=>x.dept===p.dept&&x.id!==p.id&&!x.oos).sort((a,b)=>(b.sub===p.sub)-(a.sub===p.sub)||!!a.noimg-!!b.noimg).slice(0,4);
   const other=S.zh?p.name:p.zh, use=dishesOf(p);
   return `<div class="w">${crumb([[t(d[1],d[2]),'#d-'+d[0]],[t(...d[3][p.sub].split('|')),`#d-${d[0]}-${p.sub}`],[esc(nm(p))]])}<div class="pd"><div class="l">${house(400,420)}${pic(p,1)}${bub(p)}</div><div><h1>${esc(nm(p))}</h1><div class="zh" lang="${S.zh?'en':'zh-Hans'}">${esc(other)}</div>${p.size?`<div class="sz" style="margin-top:8px">${p.size}</div>`:''}${price(p,1)}<div class="buy">${qty(p)}</div>
   <div class="info"><b>${t('Free Click & Collect','免费到店自取')}</b>${t('iMart West End, 53 Crow Road, G11 7SH','iMart 格大店，53 Crow Road, G11 7SH')}${cfg.delivery?`<b style="margin-top:10px">${t('Local delivery','本地送货')}</b>${t(`${gbp(cfg.deliveryFee)}, free over ${gbp(cfg.freeOver)}`,`${gbp(cfg.deliveryFee)}，满 ${gbp(cfg.freeOver)} 免运费`)}`:''}</div>
-  <details open><summary>${t('Ingredients and allergens','成分与过敏原')}</summary><p>${t('Sample text. Before launch this shows the full ingredients and allergens from the pack label.','示范文字。正式上线前，这里会按包装标签列出全部成分和过敏原。')}</p></details>
+  <details open><summary>${t('Ingredients and allergens','成分与过敏原')}</summary>${labelInfo(p)}</details>
   <details><summary>${t('Storage','储存方法')}</summary><p>${p.dept==='frozen'?t('Keep frozen. Do not refreeze once defrosted.','请冷冻保存，解冻后不要再次冷冻。'):p.dept==='fresh'?t('Keep refrigerated. Check the pack for use-by date.','请冷藏保存，保质期请看包装。'):t('Store in a cool, dry place. Check the pack once opened.','请存放于阴凉干燥处，开封后请参考包装说明。')}</p></details>
   ${use.length?`<div class="use"><b>${t('Use it for','适合用来做')}</b>${use.map(x=>`<a class="chip" href="#dish-${x[0]}">${t(x[1],x[2])}</a>`).join('')}</div>`:''}</div></div></div>`
   +sec(t('You might also like','你可能也喜欢'),`<div class="rail">${rel.map(card).join('')}</div>`);
